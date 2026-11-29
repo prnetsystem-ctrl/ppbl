@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Biểu đồ Chuyển động — Tỷ lệ Hoàn thành (DuLieu)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+    /* Custom Scrollbar */
+    .studio-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .studio-scroll::-webkit-scrollbar-track { background: transparent; }
+    .studio-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .studio-scroll::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+
+    /* Custom Range Slider */
+    .studio-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #cbd5e1;
+      outline: none;
+      cursor: pointer;
+    }
+    .dark .studio-slider { background: #334155; }
+    .studio-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .studio-slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    .dark .studio-slider::-webkit-slider-thumb { background: #f59e0b; border-color: #0f172a; }
+
+    /* Recording pulse */
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+    .rec-dot { animation: recPulse 1.1s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 dark:from-amber-500 dark:to-orange-600 flex items-center justify-center text-white font-extrabold shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate text-slate-900 dark:text-white">
+              Studio Biểu đồ Chuyển động — Tỷ lệ Hoàn thành (DuLieu)
+            </h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+              Full HD 1080p
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 mt-0.5">
+            <span id="dataStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+              <span>Đang đồng bộ Google Sheets...</span>
+            </span>
+            <span id="dataMetaText" class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:inline"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnSyncNow" type="button"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>Đồng bộ lại</span>
+        </button>
+
+        <button id="btnOpenImport" type="button"
+          class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span>Nhập dữ liệu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-[1680px] mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Fallback Notice -->
+    <div id="fallbackNotice" class="hidden rounded-2xl border border-amber-300 dark:border-amber-700/70 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200">
+        <strong>Chưa tải trực tiếp được Google Sheets (do CORS hoặc chưa bật chia sẻ công khai):</strong>
+        Đang chạy bộ <strong>dữ liệu mẫu 35 đơn vị thật (Tháng 1 → Tháng 12)</strong>. Để đồng bộ dữ liệu thật 100%, bấm <strong>"Nhập dữ liệu"</strong> → dán <strong>Ctrl+V</strong> hoặc tải file <strong>.CSV/.TSV</strong>.
+      </div>
+      <button id="btnFallbackImport" type="button"
+        class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition shrink-0">
+        Nhập dữ liệu ngay
+      </button>
+    </div>
+
+    <!-- Layout Grid: Controls + Canvas -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+      <!-- Left Control Panel -->
+      <aside class="xl:col-span-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-4">
+
+        <!-- 1. Chế độ hiển thị Canvas -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Chế độ hiển thị Canvas
+          </label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button id="btnViewTop" type="button"
+              class="py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold transition text-center">
+              Top 20 dẫn đầu
+            </button>
+            <button id="btnViewTopdown" type="button"
+              class="py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold transition text-center">
+              Topdown 20 cuối
+            </button>
+            <button id="btnViewSplit" type="button"
+              class="py-2 px-1.5 rounded-xl border-2 text-[11px] font-bold transition text-center">
+              Song song 2 bảng
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Chỉ tiêu & Nhóm đơn vị -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-3">
+          <div class="space-y-1">
+            <label for="metricSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Chỉ tiêu hiển thị
+            </label>
+            <select id="metricSelect"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="groupSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Lọc Nhóm đơn vị
+            </label>
+            <select id="groupSelect"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </select>
+          </div>
+        </div>
+
+        <!-- 3. Chế độ số liệu -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Chế độ số liệu
+          </label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btnCalcCumulative" type="button"
+              class="py-2 px-2 rounded-xl border-2 text-xs font-bold transition">
+              Lũy kế cộng dồn
+            </button>
+            <button id="btnCalcMonthly" type="button"
+              class="py-2 px-2 rounded-xl border-2 text-xs font-bold transition">
+              Theo từng tháng
+            </button>
+          </div>
+          <p id="cumulativeHint" class="text-[11px] text-emerald-600 dark:text-emerald-400 leading-snug font-medium">
+            Chuẩn hóa: (TH lũy kế / KH 12 tháng) × 100%
+          </p>
+        </div>
+
+        <!-- 4. Số lượng Top & Chủ đề màu -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="topNSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Số lượng hiển thị
+            </label>
+            <select id="topNSelect"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold">
+              <option value="10">Top 10</option>
+              <option value="15">Top 15</option>
+              <option value="20" selected>Top 20</option>
+              <option value="25">Top 25</option>
+              <option value="30">Top 30</option>
+            </select>
+          </div>
+
+          <div class="space-y-1">
+            <label for="themeSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Chủ đề màu sắc
+            </label>
+            <select id="themeSelect"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold">
+              <option value="auto" selected>Tự động hệ thống</option>
+              <option value="light">Sáng tinh gọn</option>
+              <option value="dark">Tối chuyên nghiệp</option>
+              <option value="vnpost">Xanh-Vàng Bưu điện</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 5. Tùy chọn hiển thị -->
+        <div class="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer">
+            <span>Đường tham chiếu mốc 100% KH</span>
+            <input id="chkShowRef100" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+          </label>
+          <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer">
+            <span>Ẩn dòng Tổng &amp; KH ≤ 0</span>
+            <input id="chkExcludeZero" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+          </label>
+        </div>
+
+        <!-- 6. Âm thanh & Nhạc nền (Web Audio API) -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Âm thanh &amp; Nhạc nền
+            </span>
+            <span id="audioVolLabel" class="text-[11px] font-bold text-blue-600 dark:text-amber-400">45%</span>
+          </div>
+          <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer">
+            <span>Nhạc nền ambient nhẹ nhàng</span>
+            <input id="chkBgm" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+          </label>
+          <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer">
+            <span>Hiệu ứng vượt Top 1 / Top 5</span>
+            <input id="chkSfx" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600" />
+          </label>
+          <input id="volumeSlider" type="range" min="0" max="100" value="45"
+            class="studio-slider w-full" aria-label="Âm lượng" />
+        </div>
+
+        <!-- 7. Tiêu đề tùy chỉnh -->
+        <div class="space-y-1 pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label for="customTitleInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            Tiêu đề trên Video
+          </label>
+          <input id="customTitleInput" type="text"
+            value="TỶ LỆ HOÀN THÀNH KẾ HOẠCH NĂM THEO ĐƠN VỊ"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+      </aside>
+
+      <!-- Right Stage: Full HD Canvas + Transport + 2 Verification Tables -->
+      <section class="xl:col-span-9 space-y-4">
+
+        <!-- Canvas Card -->
+        <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <!-- Canvas Wrapper 16:9 Full HD 1920x1080 -->
+          <div class="relative w-full aspect-video bg-slate-950">
+            <canvas id="raceCanvas" width="1920" height="1080" class="w-full h-full block"></canvas>
+
+            <!-- Recording Badge -->
+            <div id="recordingOverlay" class="hidden absolute top-3 right-3 px-3.5 py-1.5 rounded-full bg-red-600/95 text-white text-xs font-bold shadow-lg flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-white rec-dot"></span>
+              <span>ĐANG GHI VIDEO FULL HD 1080p (.WEBM)...</span>
+            </div>
+          </div>
+
+          <!-- Transport Controls -->
+          <div class="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 bg-slate-50/70 dark:bg-slate-900/80">
+            <!-- Timeline Slider -->
+            <div class="flex items-center gap-3">
+              <span id="lblCurrentMonth" class="text-xs sm:text-sm font-extrabold text-blue-600 dark:text-amber-400 w-20 shrink-0">
+                Tháng 1
+              </span>
+              <input id="timelineSlider" type="range" min="0" max="11" step="0.005" value="0"
+                class="studio-slider w-full" aria-label="Thanh tua thời gian theo tháng" />
+              <span id="lblEndMonth" class="text-xs font-semibold text-slate-500 dark:text-slate-400 w-20 text-right shrink-0">
+                Tháng 12
+              </span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnPlayPause" type="button"
+                  class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                  <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                  <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z" />
+                  </svg>
+                  <span id="txtPlayPause">Phát</span>
+                </button>
+
+                <button id="btnRestart" type="button"
+                  class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                  Chạy lại T1
+                </button>
+
+                <!-- Speed Pills (0.25x, 0.5x default, 0.75x, 1x, 1.5x, 2x) -->
+                <div class="flex flex-wrap items-center gap-1 pl-1">
+                  <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold mr-0.5">Tốc độ:</span>
+                  <div id="speedBtnGroup" class="inline-flex rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 gap-0.5">
+                    <button type="button" data-speed="0.25" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">0.25×</button>
+                    <button type="button" data-speed="0.5"  class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">0.5×</button>
+                    <button type="button" data-speed="0.75" class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">0.75×</button>
+                    <button type="button" data-speed="1"    class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">1×</button>
+                    <button type="button" data-speed="1.5"  class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">1.5×</button>
+                    <button type="button" data-speed="2"    class="speed-btn px-2 py-1 rounded-lg text-[11px] font-bold transition">2×</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btnSnapshotPng" type="button"
+                  class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                  </svg>
+                  <span>Chụp PNG 1080p</span>
+                </button>
+
+                <button id="btnExportVideo" type="button"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+                  </svg>
+                  <span id="txtExportVideo">Xuất Video 1080p (.webm)</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Side-by-Side Verification Tables -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+          <!-- BẢNG 1: TOP 20 DẪN ĐẦU -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-emerald-50/70 dark:bg-emerald-950/30 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                  <span>Top <span class="verify-top-n">20</span> dẫn đầu (<span class="verify-mode-text">Lũy kế</span>)</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Xếp từ cao nhất xuống thấp · Tháng: <strong class="verify-month-text text-emerald-600 dark:text-emerald-400">Tháng 1</strong>
+                </p>
+              </div>
+              <span id="verifyTopStats" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+                Đạt ≥ 100% KH: 0
+              </span>
+            </div>
+
+            <div class="overflow-x-auto max-h-[420px] overflow-y-auto studio-scroll">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th class="py-2.5 px-2.5 font-bold text-center w-12">Hạng</th>
+                    <th class="py-2.5 px-2.5 font-bold">Tên đơn vị</th>
+                    <th class="py-2.5 px-2.5 font-bold">Nhóm</th>
+                    <th class="py-2.5 px-2.5 font-bold text-right verify-plan-col">KH 12 tháng</th>
+                    <th class="py-2.5 px-2.5 font-bold text-right verify-actual-col">TH lũy kế</th>
+                    <th class="py-2.5 px-2.5 font-bold text-right verify-metric-col">Tỷ lệ HT (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="verifyTopBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- BẢNG 2: TOPDOWN 20 ĐƠN VỊ CUỐI -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-rose-50/70 dark:bg-rose-950/30 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  <span>Topdown <span class="verify-top-n">20</span> đơn vị cuối (<span class="verify-mode-text">Lũy kế</span>)</span>
+                </h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Xếp từ thấp nhất lên cao · Tháng: <strong class="verify-month-text text-rose-600 dark:text-rose-400">Tháng 1</strong>
+                </p>
+              </div>
+              <span id="verifyBottomStats" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300">
+                Dưới 100% KH: 0
+              </span>
+            </div>
+
+            <div class="overflow-x-auto max-h-[420px] overflow-y-auto studio-scroll">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 z-10 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] uppercase tracking-wider">
+                  <tr>
+                    <th class="py-2.5 px-2.5 font-bold text-center w-14">Hạng cuối</th>
+                    <th class="py-2.5 px-2.5 font-bold">Tên đơn vị</th>
+                    <th class="py-2.5 px-2.5 font-bold">Nhóm</th>
+                    <th class="py-2.5 px-2.5 font-bold text-right verify-plan-col">KH 12 tháng</th>
+                    <th class="py-2.5 px-2.5 font-bold text-right verify-actual-col">TH lũy kế</th>
+                    <th class="py-2.5 px-2.5 font-bold text-right verify-metric-col">Tỷ lệ HT (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="verifyBottomBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Nhập dữ liệu (3 phương thức) -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 dark:text-white">Nhập dữ liệu từ Google Sheets (DuLieu)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Hỗ trợ tải trực tiếp từ link, dán Ctrl+V hoặc chọn file .CSV / .TSV</p>
+        </div>
+        <button id="btnCloseModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3 border-b border-slate-200 dark:border-slate-800 flex gap-2">
+        <button id="tabBtnLink" type="button" class="px-3 py-2 text-xs font-bold border-b-2 border-blue-600 text-blue-600 dark:text-amber-400 dark:border-amber-400">
+          1. Link Google Sheets
+        </button>
+        <button id="tabBtnPaste" type="button" class="px-3 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+          2. Dán trực tiếp (Ctrl+V)
+        </button>
+        <button id="tabBtnFile" type="button" class="px-3 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
+          3. Tải file .CSV / .TSV
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Tab 1: Link -->
+        <div id="tabPanelLink" class="space-y-3">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Dán URL Google Sheets (hỗ trợ link <code>/edit?gid=...</code> hoặc link xuất bản <code>/pub?...output=csv/tsv</code>)
+          </label>
+          <input id="sheetUrlInput" type="text"
+            value="https://docs.google.com/spreadsheets/d/1bF3jiK9Qq2X9Wnn5jomfKJGK8rPHekjbvDH_-M05XqE/edit?gid=1323893050#gid=1323893050"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <div class="flex justify-end">
+            <button id="btnFetchUrl" type="button"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+              Tải dữ liệu từ Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 2: Paste -->
+        <div id="tabPanelPaste" class="hidden space-y-3">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Mở tab <strong>DuLieu</strong> trên Google Sheets → nhấn <strong>Ctrl+A</strong> → <strong>Ctrl+C</strong> → dán vào ô bên dưới:
+          </label>
+          <textarea id="pasteDataInput" rows="8" placeholder="Dán dữ liệu bảng (TSV hoặc CSV) vào đây..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          <div class="flex justify-end">
+            <button id="btnParsePaste" type="button"
+              class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+              Nạp dữ liệu đã dán
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 3: File -->
+        <div id="tabPanelFile" class="hidden space-y-3">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Chọn file <strong>.csv</strong> hoặc <strong>.tsv</strong> tải về từ Google Sheets (Tệp → Tải xuống → CSV/TSV):
+          </label>
+          <input id="fileUploadInput" type="file" accept=".csv,.tsv,.txt"
+            class="block w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 dark:file:bg-slate-800 dark:file:text-amber-400" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. CẤU HÌNH MẶC ĐỊNH & DỮ LIỆU MẪU 35 ĐƠN VỊ THẬT (12 THÁNG)
+      // =========================================================================
+      const DEFAULT_SHEET_ID = '1bF3jiK9Qq2X9Wnn5jomfKJGK8rPHekjbvDH_-M05XqE';
+      const DEFAULT_GID = '1323893050';
+      const BASE_MONTHS_PER_SEC = 0.55; // 1.0x = 0.55 tháng/giây -> 0.5x = 0.275 tháng/giây (mượt, dễ đọc)
+
+      const DEMO_SEED_35 = [
+        { name: 'TT Chương Mỹ',   group: 'TT Hà Nội', m1Plan: 480,  trend: [210, 145, 130, 118, 112, 115, 122, 128, 135, 142, 150, 165] },
+        { name: 'TT Sơn Tây',     group: 'TT Hà Nội', m1Plan: 620,  trend: [137, 145, 152, 135, 128, 140, 148, 138, 145, 152, 160, 172] },
+        { name: 'TT Đông Anh',    group: 'TT Hà Nội', m1Plan: 850,  trend: [131, 142, 155, 168, 175, 158, 152, 165, 172, 180, 188, 196] },
+        { name: 'TT Chợ Lớn',     group: 'TT TP.HCM', m1Plan: 1250, trend: [124, 136, 148, 160, 170, 182, 172, 168, 176, 185, 194, 208] },
+        { name: 'TP Cần Thơ',     group: 'Tỉnh/TP',   m1Plan: 1100, trend: [118, 112, 126, 138, 132, 144, 156, 162, 154, 168, 175, 186] },
+        { name: 'TT Nam Sài Gòn', group: 'TT TP.HCM', m1Plan: 1400, trend: [115, 128, 140, 158, 176, 168, 182, 195, 206, 218, 225, 240] },
+        { name: 'TT Bình Dương',  group: 'Tỉnh/TP',   m1Plan: 1500, trend: [108, 124, 138, 132, 148, 156, 164, 158, 172, 184, 192, 205] },
+        { name: 'Ninh Bình',      group: 'Tỉnh/TP',   m1Plan: 780,  trend: [98,  110, 122, 132, 140, 134, 146, 154, 162, 170, 178, 188] },
+        { name: 'TT Phú Thọ',     group: 'Tỉnh/TP',   m1Plan: 920,  trend: [95,  106, 116, 126, 118, 130, 140, 148, 156, 164, 172, 180] },
+        { name: 'Quảng Ninh',     group: 'Tỉnh/TP',   m1Plan: 1350, trend: [92,  108, 122, 136, 148, 158, 152, 166, 178, 186, 195, 204] },
+        { name: 'Lạng Sơn',       group: 'Tỉnh/TP',   m1Plan: 640,  trend: [88,  98,  108, 116, 124, 130, 125, 136, 144, 152, 160, 168] },
+        { name: 'TT Thanh Trì',   group: 'TT Hà Nội', m1Plan: 960,  trend: [86,  104, 120, 138, 152, 164, 172, 164, 180, 190, 198, 210] },
+        { name: 'An Giang',       group: 'Tỉnh/TP',   m1Plan: 890,  trend: [82,  92,  102, 112, 118, 128, 136, 132, 142, 150, 158, 166] },
+        { name: 'TT Sài Gòn',     group: 'TT TP.HCM', m1Plan: 1800, trend: [74,  96,  118, 138, 156, 172, 186, 198, 208, 218, 228, 238] },
+        { name: 'Thái Nguyên',    group: 'Tỉnh/TP',   m1Plan: 820,  trend: [68,  80,  92,  104, 114, 124, 132, 140, 146, 154, 162, 170] },
+        { name: 'TT Gia Định',    group: 'TT TP.HCM', m1Plan: 1320, trend: [64,  82,  100, 116, 132, 146, 158, 168, 178, 188, 196, 206] },
+        { name: 'Hưng Yên',       group: 'Tỉnh/TP',   m1Plan: 760,  trend: [58,  74,  88,  100, 112, 122, 130, 138, 148, 156, 164, 172] },
+        { name: 'Cà Mau',         group: 'Tỉnh/TP',   m1Plan: 690,  trend: [52,  66,  78,  90,  102, 110, 118, 126, 134, 142, 150, 158] },
+        { name: 'TT Thủ Đức',     group: 'TT TP.HCM', m1Plan: 1650, trend: [48,  72,  96,  118, 140, 158, 174, 188, 198, 210, 220, 232] },
+        { name: 'Tây Ninh',       group: 'Tỉnh/TP',   m1Plan: 720,  trend: [42,  54,  68,  80,  88,  96,  104, 110, 116, 122, 128, 136] },
+        { name: 'Vĩnh Long',      group: 'Tỉnh/TP',   m1Plan: 710,  trend: [56,  66,  76,  86,  92,  98,  104, 110, 116, 122, 128, 134] },
+        { name: 'TT Hoàn Kiếm',   group: 'TT Hà Nội', m1Plan: 1280, trend: [94,  108, 124, 138, 150, 162, 172, 182, 192, 202, 212, 222] },
+        { name: 'TP Hải Phòng',   group: 'Tỉnh/TP',   m1Plan: 1420, trend: [78,  96,  114, 126, 138, 148, 160, 170, 180, 190, 200, 212] },
+        { name: 'TT Từ Liêm',     group: 'TT Hà Nội', m1Plan: 1150, trend: [66,  78,  90,  102, 112, 122, 132, 142, 150, 160, 168, 178] },
+        { name: 'TT BR VT',       group: 'Tỉnh/TP',   m1Plan: 980,  trend: [50,  58,  68,  76,  82,  88,  94,  100, 106, 112, 118, 124] },
+        { name: 'Bắc Ninh',       group: 'Tỉnh/TP',   m1Plan: 1090, trend: [74,  88,  100, 112, 122, 132, 142, 152, 162, 172, 182, 192] },
+        { name: 'TT Bình Chánh',  group: 'TT TP.HCM', m1Plan: 1200, trend: [44,  54,  64,  74,  82,  88,  94,  100, 106, 112, 118, 124] },
+        { name: 'TT Hà Đông',     group: 'TT Hà Nội', m1Plan: 1060, trend: [64,  74,  86,  96,  104, 114, 122, 130, 138, 146, 154, 164] },
+        { name: 'Đồng Tháp',      group: 'Tỉnh/TP',   m1Plan: 750,  trend: [38,  46,  56,  64,  72,  78,  84,  90,  96,  102, 108, 114] },
+        { name: 'TT Củ Chi',      group: 'TT TP.HCM', m1Plan: 860,  trend: [34,  44,  52,  60,  68,  74,  80,  86,  92,  98,  104, 110] },
+        { name: 'TT Long Biên',   group: 'TT Hà Nội', m1Plan: 940,  trend: [58,  68,  78,  88,  96,  104, 112, 120, 128, 136, 144, 152] },
+        { name: 'PHBC',           group: 'Khối DV',   m1Plan: 1300, trend: [28,  36,  44,  52,  58,  64,  70,  76,  82,  88,  94,  100] },
+        { name: 'Nghệ An',        group: 'Tỉnh/TP',   m1Plan: 1050, trend: [46,  56,  64,  74,  82,  88,  96,  102, 110, 116, 122, 130] },
+        { name: 'Thanh Hóa',      group: 'Tỉnh/TP',   m1Plan: 1120, trend: [40,  50,  58,  68,  76,  82,  88,  96,  102, 108, 116, 122] },
+        { name: 'Đà Nẵng',        group: 'Tỉnh/TP',   m1Plan: 1180, trend: [84,  102, 116, 128, 140, 152, 164, 174, 184, 194, 204, 216] }
+      ];
+
+      function buildDemoDataset() {
+        const months = Array.from({ length: 12 }, (_, i) => `Tháng ${i + 1}`);
+        const planSeason = [1.0, 0.82, 0.95, 1.0, 1.04, 1.12, 1.0, 1.02, 1.08, 1.10, 1.12, 1.15];
+        const entities = DEMO_SEED_35.map(item => {
+          const planArr = [];
+          const actualArr = [];
+          const pctArr = [];
+          for (let m = 0; m < 12; m++) {
+            const plan = Math.round(item.m1Plan * planSeason[m]);
+            const pct = item.trend[m] || 100;
+            const actual = Math.round((plan * pct) / 100);
+            planArr.push(plan);
+            actualArr.push(actual);
+            pctArr.push(plan > 0 ? (actual / plan) * 100 : 0);
+          }
+          return {
+            name: item.name,
+            group: item.group,
+            metrics: {
+              'Tỷ lệ hoàn thành': pctArr,
+              'Kế hoạch': planArr,
+              'Thực hiện': actualArr
+            }
+          };
+        });
+
+        return {
+          isDemo: true,
+          sourceLabel: 'Dữ liệu mẫu (35 đơn vị thật · 12 tháng)',
+          rowCount: entities.length * 12,
+          months,
+          metricKeys: ['Tỷ lệ hoàn thành', 'Thực hiện', 'Kế hoạch'],
+          planMetricKey: 'Kế hoạch',
+          actualMetricKey: 'Thực hiện',
+          entities
+        };
+      }
+
+      // =========================================================================
+      // 2. BỘ PARSER CSV/TSV & CHUẨN HÓA SỐ LIỆU SẠCH
+      // =========================================================================
+      function normalizeHeader(str) {
+        return String(str || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/\s+/g, ' ');
+      }
+
+      function isPercentMetric(name) {
+        const n = normalizeHeader(name);
+        return n.includes('ty le') || n.includes('hoan thanh') || n.includes('%') || n.includes('ti le');
+      }
+
+      function isSummaryEntity(name) {
+        const n = normalizeHeader(name);
+        if (!n) return true;
+        return (
+          n === 'tong' ||
+          n === 'tong cong' ||
+          n.startsWith('tong ') ||
+          n.includes('toan mang') ||
+          n.includes('tong cong ty') ||
+          n === 'total' ||
+          n === 'grand total'
+        );
+      }
+
+      function parseCleanNumber(raw) {
+        if (raw === null || raw === undefined) return { val: 0, hasPct: false, valid: false };
+        let s = String(raw).trim();
+        if (!s || /^#(div\/0|n\/a|value|ref|name|num)!?$/i.test(s) || s === '-' || s === '--') {
+          return { val: 0, hasPct: false, valid: false };
+        }
+        const hasPct = s.includes('%');
+        s = s.replace(/%/g, '').replace(/\s+/g, '');
+
+        const commaCount = (s.match(/,/g) || []).length;
+        const dotCount = (s.match(/\./g) || []).length;
+
+        if (commaCount > 0 && dotCount > 0) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (commaCount === 1 && dotCount === 0) {
+          const parts = s.split(',');
+          if (parts[1].length === 3 && parts[0].length >= 1) {
+            s = s.replace(',', '');
+          } else {
+            s = s.replace(',', '.');
+          }
+        } else if (commaCount > 1) {
+          s = s.replace(/,/g, '');
+        } else if (dotCount > 1) {
+          s = s.replace(/\./g, '');
+        }
+
+        const num = Number(s);
+        if (!Number.isFinite(num)) return { val: 0, hasPct, valid: false };
+        return { val: num, hasPct, valid: true };
+      }
+
+      function parseDelimitedText(text) {
+        const cleanText = String(text || '').replace(/^\uFEFF/, '').trim();
+        if (!cleanText) return [];
+
+        const firstLine = cleanText.split(/\r?\n/)[0] || '';
+        const delimiter = (firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',';
+
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < cleanText.length; i++) {
+          const ch = cleanText[i];
+          const next = cleanText[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === delimiter) {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+        return rows.filter(r => r.some(cell => cell !== ''));
+      }
+
+      function parseMonthOrder(label) {
+        const n = normalizeHeader(label);
+        const m = n.match(/(?:thang|t|month|m)?\s*(\d{1,2})/);
+        if (m) return parseInt(m[1], 10);
+        return 999;
+      }
+
+      function parseTableToDataset(rawText, sourceLabel) {
+        const rows = parseDelimitedText(rawText);
+        if (rows.length < 2) throw new Error('Dữ liệu quá ít dòng hoặc không hợp lệ.');
+
+        let headerIdx = 0;
+        for (let i = 0; i < Math.min(5, rows.length); i++) {
+          const joined = rows[i].map(normalizeHeader).join('|');
+          if (joined.includes('don vi') || joined.includes('thang') || joined.includes('ke hoach')) {
+            headerIdx = i;
+            break;
+          }
+        }
+
+        const headers = rows[headerIdx].map(h => h.trim());
+        const normHeaders = headers.map(normalizeHeader);
+
+        const idxUnit = normHeaders.findIndex(h => h.includes('ten don vi') || h === 'don vi' || h.includes('don vi'));
+        const idxMonth = normHeaders.findIndex(h => h === 'thang' || h.includes('thang') || h === 'ky' || h.includes('month'));
+        const idxGroup = normHeaders.findIndex(h => h.includes('nhom') || h.includes('khu vuc') || h.includes('khoi'));
+
+        if (idxUnit === -1 || idxMonth === -1) {
+          throw new Error('Không tìm thấy cột "Đơn vị" và "Tháng" trong dữ liệu.');
+        }
+
+        const metricCols = [];
+        headers.forEach((h, idx) => {
+          if (!h || idx === idxUnit || idx === idxMonth || idx === idxGroup) return;
+          const nh = normHeaders[idx];
+          if (nh === 'stt' || nh === 'ma don vi' || nh === 'ma' || nh === 'nam' || nh === 'ghi chu') return;
+          metricCols.push({ idx, name: h, norm: nh });
+        });
+
+        const planCol = metricCols.find(c => c.norm.includes('ke hoach') || c.norm === 'kh');
+        const actualCol = metricCols.find(c =>
+          c.norm.includes('thuc hien') || c.norm.includes('thuc') || c.norm === 'th' || c.norm.includes('doanh thu')
+        );
+        const pctCol = metricCols.find(c => isPercentMetric(c.name));
+
+        let pctColIsDecimal = false;
+        if (pctCol) {
+          let validCnt = 0, hasPctSignCnt = 0, le3Cnt = 0;
+          for (let r = headerIdx + 1; r < rows.length; r++) {
+            const p = parseCleanNumber(rows[r][pctCol.idx]);
+            if (p.valid && p.val !== 0) {
+              validCnt++;
+              if (p.hasPct) hasPctSignCnt++;
+              if (Math.abs(p.val) <= 3.5) le3Cnt++;
+            }
+          }
+          if (validCnt > 0 && hasPctSignCnt === 0 && (le3Cnt / validCnt) > 0.75) {
+            pctColIsDecimal = true;
+          }
+        }
+
+        const monthSet = new Set();
+        const entityMap = new Map();
+        let validRowCount = 0;
+
+        for (let r = headerIdx + 1; r < rows.length; r++) {
+          const row = rows[r];
+          const unitName = (row[idxUnit] || '').trim();
+          const monthRaw = (row[idxMonth] || '').trim();
+          if (!unitName || !monthRaw) continue;
+
+          const mNum = parseMonthOrder(monthRaw);
+          const monthLabel = mNum <= 12 ? `Tháng ${mNum}` : monthRaw;
+          monthSet.add(monthLabel);
+
+          const groupName = idxGroup !== -1 ? ((row[idxGroup] || '').trim() || 'Khác') : 'Chung';
+
+          if (!entityMap.has(unitName)) {
+            entityMap.set(unitName, { name: unitName, group: groupName, byMonth: new Map() });
+          }
+          const ent = entityMap.get(unitName);
+          if (!ent.byMonth.has(monthLabel)) {
+            ent.byMonth.set(monthLabel, {});
+          }
+          const bucket = ent.byMonth.get(monthLabel);
+
+          metricCols.forEach(c => {
+            const parsed = parseCleanNumber(row[c.idx]);
+            let val = parsed.val;
+            if (pctCol && c.idx === pctCol.idx && pctColIsDecimal && !parsed.hasPct) {
+              val = val * 100;
+            }
+            bucket[c.name] = (bucket[c.name] || 0) + val;
+          });
+
+          validRowCount++;
+        }
+
+        const months = Array.from(monthSet).sort((a, b) => parseMonthOrder(a) - parseMonthOrder(b));
+        if (months.length === 0 || entityMap.size === 0) {
+          throw new Error('Không trích xuất được đơn vị hoặc tháng hợp lệ.');
+        }
+
+        const finalMetricKeys = metricCols.map(c => c.name);
+        const pctKeyName = pctCol ? pctCol.name : 'Tỷ lệ hoàn thành';
+        if (!pctCol && planCol && actualCol) {
+          finalMetricKeys.unshift(pctKeyName);
+        }
+
+        const entities = [];
+        entityMap.forEach(ent => {
+          const metrics = {};
+          finalMetricKeys.forEach(k => { metrics[k] = new Array(months.length).fill(0); });
+
+          months.forEach((mLabel, mIdx) => {
+            const b = ent.byMonth.get(mLabel) || {};
+            metricCols.forEach(c => {
+              metrics[c.name][mIdx] = Number.isFinite(b[c.name]) ? b[c.name] : 0;
+            });
+
+            if (planCol && actualCol) {
+              const pVal = metrics[planCol.name][mIdx] || 0;
+              const aVal = metrics[actualCol.name][mIdx] || 0;
+              if (pVal <= 0) {
+                metrics[pctKeyName][mIdx] = 0;
+              } else if (!pctCol) {
+                metrics[pctKeyName][mIdx] = (aVal / pVal) * 100;
+              }
+            }
+          });
+
+          entities.push({ name: ent.name, group: ent.group, metrics });
+        });
+
+        finalMetricKeys.sort((a, b) => (isPercentMetric(a) ? 0 : 1) - (isPercentMetric(b) ? 0 : 1));
+
+        return {
+          isDemo: false,
+          sourceLabel: sourceLabel || `Dữ liệu thật (${entities.length} đơn vị · ${validRowCount} dòng)`,
+          rowCount: validRowCount,
+          months,
+          metricKeys: finalMetricKeys,
+          planMetricKey: planCol ? planCol.name : null,
+          actualMetricKey: actualCol ? actualCol.name : null,
+          entities
+        };
+      }
+
+      // =========================================================================
+      // 3. WEB AUDIO API: NHẠC NỀN AMBIENT + HIỆU ỨNG VƯỢT TOP + GHI ÂM VIDEO
+      // =========================================================================
+      const AudioEngine = {
+        ctx: null,
+        masterGain: null,
+        destNode: null,
+        bgmTimer: null,
+        bgmStep: 0,
+        lastSfxTime: 0,
+
+        init() {
+          if (this.ctx) {
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            return;
+          }
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = state.volume;
+          this.masterGain.connect(this.ctx.destination);
+
+          this.destNode = this.ctx.createMediaStreamDestination();
+          this.masterGain.connect(this.destNode);
+        },
+
+        setVolume(v) {
+          if (this.masterGain && this.ctx) {
+            this.masterGain.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+          }
+        },
+
+        startBgm() {
+          if (!state.bgmEnabled) return;
+          this.init();
+          if (!this.ctx || this.bgmTimer) return;
+
+          const chords = [
+            [261.63, 329.63, 392.00, 493.88],
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 329.63],
+            [196.00, 246.94, 293.66, 392.00]
+          ];
+
+          const playPad = () => {
+            if (!state.isPlaying || !state.bgmEnabled || !this.ctx) return;
+            const now = this.ctx.currentTime;
+            const chord = chords[this.bgmStep % chords.length];
+            this.bgmStep++;
+
+            chord.forEach((freq, idx) => {
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = idx === 0 ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.exponentialRampToValueAtTime(0.032, now + 0.45);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+
+              osc.connect(gain);
+              gain.connect(this.masterGain);
+              osc.start(now);
+              osc.stop(now + 2.35);
+            });
+          };
+
+          playPad();
+          this.bgmTimer = setInterval(playPad, 2200);
+        },
+
+        stopBgm() {
+          if (this.bgmTimer) {
+            clearInterval(this.bgmTimer);
+            this.bgmTimer = null;
+          }
+        },
+
+        playTop1Fanfare() {
+          if (!state.sfxEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (now - this.lastSfxTime < 0.4) return;
+          this.lastSfxTime = now;
+
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.065);
+            gain.gain.setValueAtTime(0.0001, now + i * 0.065);
+            gain.gain.exponentialRampToValueAtTime(0.14, now + i * 0.065 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.065 + 0.35);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + i * 0.065);
+            osc.stop(now + i * 0.065 + 0.38);
+          });
+        },
+
+        playTop5Pop() {
+          if (!state.sfxEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (now - this.lastSfxTime < 0.25) return;
+          this.lastSfxTime = now;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+      };
+
+      // =========================================================================
+      // 4. TRẠNG THÁI ỨNG DỤNG (STATE) & BẢNG MÀU CHỦ ĐỀ
+      // =========================================================================
+      const state = {
+        dataset: buildDemoDataset(),
+        selectedMetric: 'Tỷ lệ hoàn thành',
+        selectedGroup: '__ALL__',
+        calcMode: 'cumulative',       // Mặc định: Lũy kế cộng dồn
+        viewMode: 'split',            // Mặc định: Song song 2 bảng
+        topN: 20,                     // Mặc định: Top 20
+        themePref: 'auto',            // Mặc định: Tự động hệ thống
+        showRef100: true,
+        excludeSummaryAndZeroPlan: true,
+        bgmEnabled: true,
+        sfxEnabled: true,
+        volume: 0.45,
+        speedMultiplier: 0.5,         // Mặc định: 0.5x
+        currentT: 0,
+        isPlaying: false,
+        isRecording: false,
+        customTitle: 'TỶ LỆ HOÀN THÀNH KẾ HOẠCH NĂM THEO ĐƠN VỊ'
+      };
+
+      const THEMES = {
+        light: {
+          bg: '#f1f5f9',
+          panelBg: '#ffffff',
+          border: '#cbd5e1',
+          title: '#0f172a',
+          sub: '#475569',
+          axis: '#64748b',
+          grid: '#e2e8f0',
+          label: '#0f172a',
+          valText: '#0f172a',
+          watermark: 'rgba(15, 23, 42, 0.055)',
+          refLine: '#0284c7',
+          pillBgStart: '#eff6ff',
+          pillBgEnd: '#ecfeff',
+          pillGradStart: '#2563eb',
+          pillGradEnd: '#06b6d4',
+          pillText: '#0f172a',
+          pillQuarter: '#2563eb',
+          timelineTrack: '#cbd5e1',
+          timelineActive: '#2563eb',
+          timelineText: '#475569',
+          topColors: ['#059669', '#10b981', '#0284c7', '#2563eb', '#4f46e5', '#0d9488'],
+          bottomColors: ['#dc2626', '#ea580c', '#e11d48', '#d97706', '#b91c1c', '#c2410c']
+        },
+        dark: {
+          bg: '#060b16',
+          panelBg: '#0f172a',
+          border: '#1e293b',
+          title: '#f8fafc',
+          sub: '#94a3b8',
+          axis: '#94a3b8',
+          grid: '#1e293b',
+          label: '#f1f5f9',
+          valText: '#ffffff',
+          watermark: 'rgba(56, 189, 248, 0.06)',
+          refLine: '#38bdf8',
+          pillBgStart: '#0f172a',
+          pillBgEnd: '#1e1b4b',
+          pillGradStart: '#38bdf8',
+          pillGradEnd: '#818cf8',
+          pillText: '#ffffff',
+          pillQuarter: '#38bdf8',
+          timelineTrack: '#1e293b',
+          timelineActive: '#38bdf8',
+          timelineText: '#94a3b8',
+          topColors: ['#10b981', '#34d399', '#38bdf8', '#60a5fa', '#818cf8', '#2dd4bf'],
+          bottomColors: ['#f43f5e', '#fb7185', '#f97316', '#fb923c', '#ef4444', '#f59e0b']
+        },
+        vnpost: {
+          bg: '#00224a',
+          panelBg: '#002f66',
+          border: '#0d4c92',
+          title: '#ffd100',
+          sub: '#dbeafe',
+          axis: '#93c5fd',
+          grid: 'rgba(147, 197, 253, 0.16)',
+          label: '#ffffff',
+          valText: '#ffd100',
+          watermark: 'rgba(255, 209, 0, 0.07)',
+          refLine: '#ffd100',
+          pillBgStart: '#003575',
+          pillBgEnd: '#00224a',
+          pillGradStart: '#ffd100',
+          pillGradEnd: '#f59e0b',
+          pillText: '#ffd100',
+          pillQuarter: '#93c5fd',
+          timelineTrack: '#0d4c92',
+          timelineActive: '#ffd100',
+          timelineText: '#bfdbfe',
+          topColors: ['#ffd100', '#fbbf24', '#38bdf8', '#34d399', '#60a5fa', '#2dd4bf'],
+          bottomColors: ['#f43f5e', '#fb923c', '#ef4444', '#f97316', '#e11d48', '#f59e0b']
+        }
+      };
+
+      const systemDarkMq = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function getEffectiveThemeKey() {
+        if (state.themePref === 'auto') {
+          return systemDarkMq.matches ? 'dark' : 'light';
+        }
+        return state.themePref;
+      }
+
+      function applyEffectiveTheme() {
+        const key = getEffectiveThemeKey();
+        if (key === 'dark' || key === 'vnpost') {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      }
+
+      systemDarkMq.addEventListener('change', () => {
+        if (state.themePref === 'auto') applyEffectiveTheme();
+      });
+
+      // =========================================================================
+      // 5. XỬ LÝ CHUỖI SỐ LIỆU & CÔNG THỨC LŨY KẾ CHUẨN HÓA (TH LŨY KẾ / KH 12 THÁNG)
+      // =========================================================================
+      let activeSeries = [];
+      const animatedYTop = new Map();
+      const animatedYBottom = new Map();
+      let prevTop1Name = null;
+      let prevTop5Set = new Set();
+      let top1FlashAlpha = 0;
+
+      // Hiệu ứng chuyển tháng (Month Spotlight pop & glow)
+      let lastObservedMonthIdx = -1;
+      let monthPopAnim = 0; // 1 -> 0
+
+      function rebuildActiveSeries() {
+        const ds = state.dataset;
+        const numMonths = ds.months.length;
+        const isPct = isPercentMetric(state.selectedMetric);
+        const canComputeRatioCum = isPct && Boolean(ds.planMetricKey && ds.actualMetricKey);
+
+        const filtered = ds.entities.filter(e => {
+          if (state.selectedGroup !== '__ALL__' && e.group !== state.selectedGroup) return false;
+          if (state.excludeSummaryAndZeroPlan && isSummaryEntity(e.name)) return false;
+          return true;
+        });
+
+        activeSeries = filtered.map((e, idx) => {
+          const monthly = (e.metrics[state.selectedMetric] || new Array(numMonths).fill(0)).slice();
+          const planMonthly = ds.planMetricKey ? (e.metrics[ds.planMetricKey] || new Array(numMonths).fill(0)).slice() : null;
+          const actualMonthly = ds.actualMetricKey ? (e.metrics[ds.actualMetricKey] || new Array(numMonths).fill(0)).slice() : null;
+
+          const planTotal12 = planMonthly
+            ? planMonthly.reduce((acc, v) => acc + (Number.isFinite(v) ? v : 0), 0)
+            : 0;
+
+          const planCum = planMonthly ? [] : null;
+          const actualCum = actualMonthly ? [] : null;
+          const cumulative = [];
+
+          let sumP = 0, sumA = 0, sumVal = 0;
+          for (let m = 0; m < numMonths; m++) {
+            const p = planMonthly ? (planMonthly[m] || 0) : 0;
+            const a = actualMonthly ? (actualMonthly[m] || 0) : 0;
+            sumP += p;
+            sumA += a;
+            if (planCum) planCum.push(sumP);
+            if (actualCum) actualCum.push(sumA);
+
+            if (canComputeRatioCum) {
+              cumulative.push(planTotal12 > 0 ? (sumA / planTotal12) * 100 : 0);
+            } else if (isPct) {
+              sumVal += monthly[m] || 0;
+              cumulative.push(sumVal / (m + 1));
+            } else {
+              sumVal += monthly[m] || 0;
+              cumulative.push(sumVal);
+            }
+          }
+
+          return {
+            name: e.name,
+            group: e.group,
+            colorIdx: idx,
+            monthly,
+            cumulative,
+            planMonthly,
+            actualMonthly,
+            planCum,
+            actualCum,
+            planTotal12
+          };
+        });
+
+        animatedYTop.clear();
+        animatedYBottom.clear();
+        prevTop1Name = null;
+        prevTop5Set = new Set();
+        renderVerificationTables();
+      }
+
+      function getInterpolatedFromArray(arr, t) {
+        if (!arr || arr.length === 0) return 0;
+        const maxIdx = arr.length - 1;
+        const clamped = Math.max(0, Math.min(maxIdx, t));
+        const lo = Math.floor(clamped);
+        const hi = Math.min(maxIdx, lo + 1);
+        const frac = clamped - lo;
+        const v0 = Number.isFinite(arr[lo]) ? arr[lo] : 0;
+        const v1 = Number.isFinite(arr[hi]) ? arr[hi] : 0;
+        return v0 + (v1 - v0) * frac;
+      }
+
+      function computeSnapshots(t) {
+        const isCum = state.calcMode === 'cumulative';
+        const isPct = isPercentMetric(state.selectedMetric);
+        const monthIdx = Math.min(state.dataset.months.length - 1, Math.round(t));
+
+        const list = [];
+        for (let i = 0; i < activeSeries.length; i++) {
+          const item = activeSeries[i];
+          if (state.excludeSummaryAndZeroPlan && isPct && item.planMonthly) {
+            const planCheck = isCum ? item.planTotal12 : (item.planMonthly[monthIdx] || 0);
+            if (planCheck <= 0) continue;
+          }
+          const valArr = isCum ? item.cumulative : item.monthly;
+          let value = getInterpolatedFromArray(valArr, t);
+          if (!Number.isFinite(value)) value = 0;
+          list.push({ item, value });
+        }
+
+        const topDesc = list.slice().sort((a, b) => (b.value - a.value) || a.item.name.localeCompare(b.item.name, 'vi'));
+        const bottomAsc = list.slice().sort((a, b) => (a.value - b.value) || a.item.name.localeCompare(b.item.name, 'vi'));
+        return { topDesc, bottomAsc };
+      }
+
+      // =========================================================================
+      // 6. VẼ CANVAS FULL HD 1920×1080 (60FPS) + MONTH SPOTLIGHT + TIMELINE
+      // =========================================================================
+      const canvas = document.getElementById('raceCanvas');
+      const ctx = canvas.getContext('2d');
+
+      function formatVal(val, isPct) {
+        if (!Number.isFinite(val)) return isPct ? '0,0%' : '0';
+        if (isPct) {
+          return val.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+        }
+        return Math.round(val).toLocaleString('vi-VN');
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function getQuarterRoman(monthNum) {
+        if (monthNum <= 3) return 'QUÝ I';
+        if (monthNum <= 6) return 'QUÝ II';
+        if (monthNum <= 9) return 'QUÝ III';
+        return 'QUÝ IV';
+      }
+
+      function drawMonthSpotlight(W, monthNum, theme) {
+        const qLabel = getQuarterRoman(monthNum);
+        const mPad = String(monthNum).padStart(2, '0');
+        const pillW = 390;
+        const pillH = 74;
+        const cx = W - 44 - pillW / 2;
+        const cy = 24 + pillH / 2;
+
+        // Hiệu ứng nảy nhịp (scale pop) & vòng sáng lóe nhẹ khi chuyển tháng
+        const scale = 1 + monthPopAnim * 0.085;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        const x = -pillW / 2;
+        const y = -pillH / 2;
+
+        // Outer glow
+        ctx.shadowColor = theme.pillGradStart;
+        ctx.shadowBlur = 16 + monthPopAnim * 26;
+
+        // Pill background gradient
+        const bgGrad = ctx.createLinearGradient(x, y, x + pillW, y + pillH);
+        bgGrad.addColorStop(0, theme.pillBgStart);
+        bgGrad.addColorStop(1, theme.pillBgEnd);
+        drawRoundedRect(x, y, pillW, pillH, 20);
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+
+        // Gradient border
+        const borderGrad = ctx.createLinearGradient(x, y, x + pillW, y);
+        borderGrad.addColorStop(0, theme.pillGradStart);
+        borderGrad.addColorStop(1, theme.pillGradEnd);
+        ctx.lineWidth = 3 + monthPopAnim * 1.5;
+        ctx.strokeStyle = borderGrad;
+        ctx.stroke();
+
+        // Flash overlay when month changes
+        if (monthPopAnim > 0.02) {
+          ctx.shadowBlur = 0;
+          drawRoundedRect(x, y, pillW, pillH, 20);
+          ctx.fillStyle = `rgba(255, 255, 255, ${monthPopAnim * 0.22})`;
+          ctx.fill();
+        }
+
+        ctx.shadowBlur = 0;
+
+        // Pulsing dot
+        ctx.beginPath();
+        ctx.arc(x + 28, 0, 7, 0, Math.PI * 2);
+        ctx.fillStyle = theme.pillGradStart;
+        ctx.fill();
+
+        // Text: QUÝ I · THÁNG 01
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillStyle = theme.pillQuarter;
+        ctx.fillText(qLabel, x + 48, 1);
+
+        const qW = ctx.measureText(qLabel).width;
+        ctx.fillStyle = theme.sub;
+        ctx.font = '700 22px Inter, sans-serif';
+        ctx.fillText('·', x + 48 + qW + 12, 0);
+
+        ctx.font = '900 32px Inter, sans-serif';
+        ctx.fillStyle = theme.pillText;
+        ctx.fillText(`THÁNG ${mPad}`, x + 48 + qW + 30, 1);
+
+        ctx.restore();
+      }
+
+      function drawBottomTimeline(W, H, totalMonths, currentT, theme) {
+        const barY = H - 36;
+        const startX = 72;
+        const endX = W - 72;
+        const spanW = endX - startX;
+        const maxIdx = Math.max(1, totalMonths - 1);
+        const progress = Math.max(0, Math.min(1, currentT / maxIdx));
+
+        ctx.save();
+
+        // Base track
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = theme.timelineTrack;
+        ctx.beginPath();
+        ctx.moveTo(startX, barY);
+        ctx.lineTo(endX, barY);
+        ctx.stroke();
+
+        // Active gradient track
+        const activeGrad = ctx.createLinearGradient(startX, barY, endX, barY);
+        activeGrad.addColorStop(0, theme.pillGradStart);
+        activeGrad.addColorStop(1, theme.pillGradEnd);
+        ctx.strokeStyle = activeGrad;
+        ctx.beginPath();
+        ctx.moveTo(startX, barY);
+        ctx.lineTo(startX + spanW * progress, barY);
+        ctx.stroke();
+
+        // Milestone dots T1 -> T12
+        const activeMonthIdx = Math.round(currentT);
+        for (let i = 0; i < totalMonths; i++) {
+          const px = startX + (spanW * i) / maxIdx;
+          const reached = i <= currentT + 0.05;
+          const isCurrent = i === activeMonthIdx;
+
+          if (isCurrent) {
+            ctx.save();
+            ctx.shadowColor = theme.timelineActive;
+            ctx.shadowBlur = 14;
+            ctx.beginPath();
+            ctx.arc(px, barY, 9.5, 0, Math.PI * 2);
+            ctx.fillStyle = theme.timelineActive;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(px, barY, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.beginPath();
+            ctx.arc(px, barY, reached ? 6 : 5, 0, Math.PI * 2);
+            ctx.fillStyle = reached ? theme.timelineActive : theme.timelineTrack;
+            ctx.fill();
+          }
+
+          // Label T1..T12
+          ctx.font = isCurrent ? '800 15px Inter, sans-serif' : '600 13px Inter, sans-serif';
+          ctx.fillStyle = isCurrent ? theme.title : theme.timelineText;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`T${i + 1}`, px, barY + 12);
+        }
+
+        ctx.restore();
+      }
+
+      function renderBarPanel(box, rows, animMap, isBottom, theme, isPct, panelTitle, watermarkText) {
+        const { x, y, w, h } = box;
+        const count = Math.min(state.topN, rows.length);
+
+        ctx.save();
+        drawRoundedRect(x, y, w, h, 20);
+        ctx.fillStyle = theme.panelBg;
+        ctx.fill();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Subtle giant month watermark inside panel (bottom-right)
+        ctx.save();
+        ctx.font = '900 190px Inter, sans-serif';
+        ctx.fillStyle = theme.watermark;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(watermarkText, x + w - 26, y + h - 8);
+        ctx.restore();
+
+        // Panel Header
+        ctx.fillStyle = isBottom ? '#f43f5e' : '#10b981';
+        ctx.beginPath();
+        ctx.arc(x + 28, y + 34, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = '800 22px Inter, sans-serif';
+        ctx.fillStyle = theme.title;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(panelTitle, x + 46, y + 34);
+
+        const padTop = 70;
+        const padBottom = 30;
+        const isNarrow = w < 1000;
+        const labelW = isNarrow ? 215 : 280;
+        const valW = isNarrow ? 98 : 120;
+        const chartX = x + labelW;
+        const chartW = Math.max(120, w - labelW - valW - 22);
+        const chartY = y + padTop;
+        const chartH = h - padTop - padBottom;
+
+        if (count === 0) {
+          ctx.fillStyle = theme.sub;
+          ctx.font = '600 20px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Không có dữ liệu phù hợp', x + w / 2, y + h / 2);
+          ctx.restore();
+          return;
+        }
+
+        let maxVal = 0;
+        for (let i = 0; i < count; i++) {
+          if (rows[i].value > maxVal) maxVal = rows[i].value;
+        }
+        if (isPct && state.showRef100 && maxVal < 110) maxVal = 110;
+        if (maxVal <= 0) maxVal = 100;
+        maxVal = maxVal * 1.08;
+
+        // Vertical grid lines
+        const ticks = 4;
+        ctx.font = '600 14px Inter, sans-serif';
+        ctx.fillStyle = theme.axis;
+        ctx.textAlign = 'center';
+        for (let t = 0; t <= ticks; t++) {
+          const gx = chartX + (chartW * t) / ticks;
+          ctx.strokeStyle = theme.grid;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.moveTo(gx, chartY);
+          ctx.lineTo(gx, chartY + chartH);
+          ctx.stroke();
+
+          const tv = (maxVal * t) / ticks;
+          ctx.fillText(isPct ? `${Math.round(tv)}%` : Math.round(tv).toLocaleString('vi-VN'), gx, chartY - 14);
+        }
+
+        // Reference 100% line
+        if (isPct && state.showRef100 && 100 <= maxVal) {
+          const refX = chartX + (100 / maxVal) * chartW;
+          ctx.save();
+          ctx.strokeStyle = theme.refLine;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.moveTo(refX, chartY);
+          ctx.lineTo(refX, chartY + chartH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = theme.refLine;
+          ctx.font = '800 14px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Mốc 100% KH', refX, chartY + chartH + 16);
+          ctx.restore();
+        }
+
+        const slotH = chartH / count;
+        const barH = Math.max(14, Math.min(38, slotH * 0.72));
+        const fontSize = Math.max(15, Math.min(20, Math.floor(barH * 0.64)));
+        const palette = isBottom ? theme.bottomColors : theme.topColors;
+
+        for (let i = 0; i < count; i++) {
+          const entry = rows[i];
+          const targetY = chartY + i * slotH + (slotH - barH) / 2;
+          const prevY = animMap.has(entry.item.name) ? animMap.get(entry.item.name) : targetY;
+          const curY = prevY + (targetY - prevY) * 0.22;
+          animMap.set(entry.item.name, curY);
+
+          const barW = Math.max(4, (Math.max(0, entry.value) / maxVal) * chartW);
+          const color = palette[entry.item.colorIdx % palette.length];
+
+          // Bar with subtle gradient
+          const barGrad = ctx.createLinearGradient(chartX, curY, chartX + barW, curY);
+          barGrad.addColorStop(0, color);
+          barGrad.addColorStop(1, color + 'dd');
+          drawRoundedRect(chartX, curY, barW, barH, 6);
+          ctx.fillStyle = barGrad;
+          ctx.fill();
+
+          // Top 1 flash highlight
+          if (!isBottom && i === 0 && top1FlashAlpha > 0.01) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${top1FlashAlpha * 0.55})`;
+            ctx.fill();
+          }
+
+          // Label (Rank + Name)
+          ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+          ctx.fillStyle = theme.label;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          const prefix = isBottom ? `#${i + 1} ` : `${i + 1}. `;
+          let displayName = prefix + entry.item.name;
+          const maxLabelPx = labelW - 18;
+          while (ctx.measureText(displayName).width > maxLabelPx && displayName.length > 4) {
+            displayName = displayName.slice(0, -2) + '…';
+          }
+          ctx.fillText(displayName, chartX - 12, curY + barH / 2);
+
+          // Value
+          ctx.font = `800 ${fontSize}px Inter, sans-serif`;
+          ctx.fillStyle = theme.valText;
+          ctx.textAlign = 'left';
+          ctx.fillText(formatVal(entry.value, isPct), chartX + barW + 10, curY + barH / 2);
+        }
+
+        ctx.restore();
+      }
+
+      function renderCanvasFrame() {
+        const theme = THEMES[getEffectiveThemeKey()] || THEMES.dark;
+        const isPct = isPercentMetric(state.selectedMetric);
+        const W = canvas.width;   // 1920
+        const H = canvas.height;  // 1080
+
+        // Background
+        ctx.fillStyle = theme.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Header Title
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.font = '900 36px Inter, sans-serif';
+        ctx.fillStyle = theme.title;
+        ctx.fillText(state.customTitle || 'BIỂU ĐỒ CHUYỂN ĐỘNG', 44, 24);
+
+        const modeTxt = state.calcMode === 'cumulative'
+          ? (isPct ? 'Lũy kế (TH lũy kế / KH 12 tháng)' : 'Lũy kế cộng dồn')
+          : 'Theo từng tháng';
+        const groupTxt = state.selectedGroup === '__ALL__' ? 'Tất cả nhóm' : state.selectedGroup;
+        ctx.font = '600 19px Inter, sans-serif';
+        ctx.fillStyle = theme.sub;
+        ctx.fillText(`Chỉ tiêu: ${state.selectedMetric}  •  ${modeTxt}  •  ${groupTxt}`, 44, 72);
+
+        // Current Month Info & Pop trigger
+        const monthIdx = Math.min(state.dataset.months.length - 1, Math.round(state.currentT));
+        const monthNum = parseMonthOrder(state.dataset.months[monthIdx]) <= 12
+          ? parseMonthOrder(state.dataset.months[monthIdx])
+          : (monthIdx + 1);
+
+        if (lastObservedMonthIdx !== -1 && monthIdx !== lastObservedMonthIdx) {
+          monthPopAnim = 1;
+        }
+        lastObservedMonthIdx = monthIdx;
+        if (monthPopAnim > 0) {
+          monthPopAnim = Math.max(0, monthPopAnim - 0.045);
+        }
+
+        // Draw Month Spotlight Pill (Top Right)
+        drawMonthSpotlight(W, monthNum, theme);
+
+        const { topDesc, bottomAsc } = computeSnapshots(state.currentT);
+
+        // Detect overtake for SFX
+        if (state.isPlaying && topDesc.length > 0) {
+          const curTop1 = topDesc[0].item.name;
+          if (prevTop1Name && curTop1 !== prevTop1Name) {
+            AudioEngine.playTop1Fanfare();
+            top1FlashAlpha = 1;
+          }
+          prevTop1Name = curTop1;
+
+          const curTop5 = new Set(topDesc.slice(0, 5).map(r => r.item.name));
+          if (prevTop5Set.size > 0) {
+            for (const name of curTop5) {
+              if (!prevTop5Set.has(name)) {
+                AudioEngine.playTop5Pop();
+                break;
+              }
+            }
+          }
+          prevTop5Set = curTop5;
+        }
+
+        if (top1FlashAlpha > 0) {
+          top1FlashAlpha = Math.max(0, top1FlashAlpha - 0.03);
+        }
+
+        const contentY = 114;
+        const contentH = H - contentY - 72; // Chừa chỗ cho thanh Timeline T1->T12 ở chân Canvas
+        const watermarkText = `T${String(monthNum).padStart(2, '0')}`;
+
+        if (state.viewMode === 'split') {
+          const gap = 24;
+          const halfW = (W - 88 - gap) / 2;
+          renderBarPanel(
+            { x: 44, y: contentY, w: halfW, h: contentH },
+            topDesc, animatedYTop, false, theme, isPct,
+            `Top ${state.topN} đơn vị dẫn đầu`,
+            watermarkText
+          );
+          renderBarPanel(
+            { x: 44 + halfW + gap, y: contentY, w: halfW, h: contentH },
+            bottomAsc, animatedYBottom, true, theme, isPct,
+            `Topdown ${state.topN} đơn vị cuối`,
+            watermarkText
+          );
+        } else if (state.viewMode === 'top') {
+          renderBarPanel(
+            { x: 44, y: contentY, w: W - 88, h: contentH },
+            topDesc, animatedYTop, false, theme, isPct,
+            `Top ${state.topN} đơn vị dẫn đầu`,
+            watermarkText
+          );
+        } else {
+          renderBarPanel(
+            { x: 44, y: contentY, w: W - 88, h: contentH },
+            bottomAsc, animatedYBottom, true, theme, isPct,
+            `Topdown ${state.topN} đơn vị cuối`,
+            watermarkText
+          );
+        }
+
+        // Draw 12-Month Timeline at Canvas Footer
+        drawBottomTimeline(W, H, state.dataset.months.length, state.currentT, theme);
+      }
+
+      // =========================================================================
+      // 7. CẬP NHẬT 2 BẢNG ĐỐI CHIẾU SONG SONG
+      // =========================================================================
+      let lastRenderedVerifyMonth = -1;
+
+      function renderVerificationTables() {
+        const isCum = state.calcMode === 'cumulative';
+        const isPct = isPercentMetric(state.selectedMetric);
+        const monthIdx = Math.min(state.dataset.months.length - 1, Math.round(state.currentT));
+        const monthName = state.dataset.months[monthIdx] || 'Tháng 1';
+        const modeLabel = isCum ? 'Lũy kế' : 'Từng tháng';
+
+        document.querySelectorAll('.verify-top-n').forEach(el => { el.textContent = String(state.topN); });
+        document.querySelectorAll('.verify-mode-text').forEach(el => { el.textContent = modeLabel; });
+        document.querySelectorAll('.verify-month-text').forEach(el => { el.textContent = monthName; });
+        document.querySelectorAll('.verify-plan-col').forEach(el => { el.textContent = isCum ? 'KH 12 tháng' : 'KH tháng'; });
+        document.querySelectorAll('.verify-actual-col').forEach(el => { el.textContent = isCum ? 'TH lũy kế' : 'TH tháng'; });
+        document.querySelectorAll('.verify-metric-col').forEach(el => {
+          el.textContent = isPct ? 'Tỷ lệ HT (%)' : state.selectedMetric;
+        });
+
+        const exactRows = [];
+        for (let i = 0; i < activeSeries.length; i++) {
+          const item = activeSeries[i];
+          const aArr = isCum ? item.actualCum : item.actualMonthly;
+          const vArr = isCum ? item.cumulative : item.monthly;
+
+          const planVal = item.planMonthly
+            ? (isCum ? item.planTotal12 : (item.planMonthly[monthIdx] || 0))
+            : null;
+          const actualVal = aArr ? (aArr[monthIdx] || 0) : null;
+          const metricVal = Number.isFinite(vArr[monthIdx]) ? vArr[monthIdx] : 0;
+
+          if (state.excludeSummaryAndZeroPlan && isPct && planVal !== null && planVal <= 0) {
+            continue;
+          }
+
+          exactRows.push({
+            name: item.name,
+            group: item.group,
+            planVal,
+            actualVal,
+            metricVal
+          });
+        }
+
+        const topList = exactRows.slice().sort((a, b) => (b.metricVal - a.metricVal) || a.name.localeCompare(b.name, 'vi')).slice(0, state.topN);
+        const bottomList = exactRows.slice().sort((a, b) => (a.metricVal - b.metricVal) || a.name.localeCompare(b.name, 'vi')).slice(0, state.topN);
+
+        const passCount = exactRows.filter(r => r.metricVal >= 100).length;
+        const failCount = exactRows.filter(r => r.metricVal < 100).length;
+
+        document.getElementById('verifyTopStats').textContent = isPct ? `Đạt ≥ 100% KH: ${passCount}/${exactRows.length}` : `Tổng đơn vị: ${exactRows.length}`;
+        document.getElementById('verifyBottomStats').textContent = isPct ? `Dưới 100% KH: ${failCount}/${exactRows.length}` : `Hiển thị: ${bottomList.length}`;
+
+        const fmtNum = v => (v === null ? '—' : Math.round(v).toLocaleString('vi-VN'));
+
+        document.getElementById('verifyTopBody').innerHTML = topList.map((r, i) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <td class="py-2 px-2.5 text-center font-bold ${i < 3 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">${i + 1}</td>
+            <td class="py-2 px-2.5 font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(r.name)}</td>
+            <td class="py-2 px-2.5 text-slate-500 dark:text-slate-400">${escapeHtml(r.group)}</td>
+            <td class="py-2 px-2.5 text-right font-mono text-slate-600 dark:text-slate-300">${fmtNum(r.planVal)}</td>
+            <td class="py-2 px-2.5 text-right font-mono text-slate-600 dark:text-slate-300">${fmtNum(r.actualVal)}</td>
+            <td class="py-2 px-2.5 text-right font-bold font-mono ${isPct && r.metricVal >= 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-200'}">${formatVal(r.metricVal, isPct)}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('verifyBottomBody').innerHTML = bottomList.map((r, i) => `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+            <td class="py-2 px-2.5 text-center font-bold ${i < 3 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500'}">#${i + 1}</td>
+            <td class="py-2 px-2.5 font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(r.name)}</td>
+            <td class="py-2 px-2.5 text-slate-500 dark:text-slate-400">${escapeHtml(r.group)}</td>
+            <td class="py-2 px-2.5 text-right font-mono text-slate-600 dark:text-slate-300">${fmtNum(r.planVal)}</td>
+            <td class="py-2 px-2.5 text-right font-mono text-slate-600 dark:text-slate-300">${fmtNum(r.actualVal)}</td>
+            <td class="py-2 px-2.5 text-right font-bold font-mono text-rose-600 dark:text-rose-400">${formatVal(r.metricVal, isPct)}</td>
+          </tr>
+        `).join('');
+
+        lastRenderedVerifyMonth = monthIdx;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
+
+      // =========================================================================
+      // 8. ĐỒNG BỘ GOOGLE SHEETS (2 ENDPOINT DỰ PHÒNG) & NHẬP DỮ LIỆU
+      // =========================================================================
+      function extractSheetEndpoints(url) {
+        const s = String(url || '').trim();
+        if (s.includes('/pub?') || s.includes('output=csv') || s.includes('output=tsv')) {
+          return [s];
+        }
+        const idMatch = s.match(/\/d\/([a-zA-Z0-9-_]+)/);
+        const gidMatch = s.match(/[?&#]gid=(\d+)/);
+        const id = idMatch ? idMatch[1] : DEFAULT_SHEET_ID;
+        const gid = gidMatch ? gidMatch[1] : DEFAULT_GID;
+        return [
+          `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&gid=${gid}`,
+          `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`
+        ];
+      }
+
+      async function fetchGoogleSheet(url, silent = false) {
+        const endpoints = extractSheetEndpoints(url);
+        let lastErr = null;
+        for (const ep of endpoints) {
+          try {
+            const res = await fetch(ep, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const text = await res.text();
+            if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
+              throw new Error('Sheet chưa bật chia sẻ công khai (trả về trang đăng nhập).');
+            }
+            const ds = parseTableToDataset(text);
+            applyDatasetToUI(ds);
+            document.getElementById('fallbackNotice').classList.add('hidden');
+            showToast(`Đã đồng bộ dữ liệu thật: ${ds.entities.length} đơn vị (${ds.months.length} tháng).`, 'success');
+            return true;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        document.getElementById('fallbackNotice').classList.remove('hidden');
+        updateStatusBadge(true);
+        if (!silent) {
+          showToast(`Không tải được trực tiếp (${lastErr ? lastErr.message : 'CORS'}). Hãy dán Ctrl+V hoặc tải CSV.`, 'warning');
+        }
+        return false;
+      }
+
+      function updateStatusBadge(isDemo) {
+        const badge = document.getElementById('dataStatusBadge');
+        const meta = document.getElementById('dataMetaText');
+        const ds = state.dataset;
+        if (isDemo) {
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Dữ liệu mẫu (${ds.entities.length} đơn vị · ${ds.months.length} tháng)</span>`;
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300';
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Dữ liệu thật (${ds.entities.length} đơn vị · ${ds.rowCount} dòng)</span>`;
+        }
+        meta.textContent = `${ds.months[0]} → ${ds.months[ds.months.length - 1]}`;
+      }
+
+      function applyDatasetToUI(ds) {
+        state.dataset = ds;
+        updateStatusBadge(ds.isDemo);
+
+        const metricSel = document.getElementById('metricSelect');
+        metricSel.innerHTML = ds.metricKeys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+        const defaultPct = ds.metricKeys.find(k => isPercentMetric(k)) || ds.metricKeys[0];
+        state.selectedMetric = defaultPct;
+        metricSel.value = defaultPct;
+
+        const groups = Array.from(new Set(ds.entities.map(e => e.group))).sort((a, b) => a.localeCompare(b, 'vi'));
+        const groupSel = document.getElementById('groupSelect');
+        groupSel.innerHTML = `<option value="__ALL__">Tất cả nhóm (${ds.entities.length} đơn vị)</option>` +
+          groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+        state.selectedGroup = '__ALL__';
+
+        const maxT = Math.max(0, ds.months.length - 1);
+        const slider = document.getElementById('timelineSlider');
+        slider.max = String(maxT);
+        slider.value = '0';
+        state.currentT = 0;
+        lastObservedMonthIdx = -1;
+        document.getElementById('lblCurrentMonth').textContent = ds.months[0] || 'Tháng 1';
+        document.getElementById('lblEndMonth').textContent = ds.months[maxT] || 'Tháng 12';
+
+        rebuildActiveSeries();
+        renderCanvasFrame();
+      }
+
+      // =========================================================================
+      // 9. ĐIỀU KHIỂN GIAO DIỆN, TỐC ĐỘ 0.5x, XUẤT VIDEO FULL HD & CHỤP PNG
+      // =========================================================================
+      function showToast(msg, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-600 text-white',
+          warning: 'bg-amber-600 text-white',
+          error: 'bg-rose-600 text-white',
+          info: 'bg-slate-800 text-white'
+        };
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 300);
+        }, 3500);
+      }
+
+      function setSpeedMultiplier(mult) {
+        state.speedMultiplier = mult;
+        document.querySelectorAll('.speed-btn').forEach(btn => {
+          const val = parseFloat(btn.getAttribute('data-speed'));
+          if (val === mult) {
+            btn.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white shadow-sm transition';
+          } else {
+            btn.className = 'speed-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition';
+          }
+        });
+      }
+
+      function setViewMode(mode) {
+        state.viewMode = mode;
+        const map = {
+          top: document.getElementById('btnViewTop'),
+          topdown: document.getElementById('btnViewTopdown'),
+          split: document.getElementById('btnViewSplit')
+        };
+        Object.entries(map).forEach(([k, btn]) => {
+          if (k === mode) {
+            btn.className = 'py-2 px-1.5 rounded-xl border-2 border-blue-600 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 text-[11px] font-bold transition text-center';
+          } else {
+            btn.className = 'py-2 px-1.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:border-blue-400 text-[11px] font-bold transition text-center';
+          }
+        });
+        renderCanvasFrame();
+      }
+
+      function setCalcMode(mode) {
+        state.calcMode = mode;
+        const btnCum = document.getElementById('btnCalcCumulative');
+        const btnMon = document.getElementById('btnCalcMonthly');
+        const hint = document.getElementById('cumulativeHint');
+        const activeCls = 'py-2 px-2 rounded-xl border-2 border-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold transition';
+        const idleCls = 'py-2 px-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 text-xs font-bold transition';
+
+        if (mode === 'cumulative') {
+          btnCum.className = activeCls;
+          btnMon.className = idleCls;
+          hint.textContent = 'Chuẩn hóa: (TH lũy kế / KH 12 tháng) × 100%';
+        } else {
+          btnCum.className = idleCls;
+          btnMon.className = activeCls;
+          hint.textContent = 'Hiển thị tỷ lệ hoàn thành riêng từng tháng';
+        }
+        renderVerificationTables();
+        renderCanvasFrame();
+      }
+
+      function updatePlayPauseUI() {
+        document.getElementById('iconPlay').classList.toggle('hidden', state.isPlaying);
+        document.getElementById('iconPause').classList.toggle('hidden', !state.isPlaying);
+        document.getElementById('txtPlayPause').textContent = state.isPlaying ? 'Tạm dừng' : 'Phát';
+      }
+
+      function togglePlay(forcePlay) {
+        const next = typeof forcePlay === 'boolean' ? forcePlay : !state.isPlaying;
+        if (next && state.currentT >= state.dataset.months.length - 1) {
+          state.currentT = 0;
+        }
+        state.isPlaying = next;
+        updatePlayPauseUI();
+        if (state.isPlaying) {
+          AudioEngine.startBgm();
+        } else {
+          AudioEngine.stopBgm();
+        }
+      }
+
+      // Xuất Video Full HD 1920x1080 @ 60fps (~8Mbps) kèm âm thanh Web Audio
+      let mediaRecorder = null;
+      let recordedChunks = [];
+
+      function startVideoExport() {
+        if (state.isRecording) return;
+        if (typeof MediaRecorder === 'undefined') {
+          showToast('Trình duyệt của bạn không hỗ trợ ghi video MediaRecorder.', 'error');
+          return;
+        }
+
+        AudioEngine.init();
+        const videoStream = canvas.captureStream(60);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (AudioEngine.destNode && (state.bgmEnabled || state.sfxEnabled)) {
+          tracks.push(...AudioEngine.destNode.stream.getAudioTracks());
+        }
+        const combinedStream = new MediaStream(tracks);
+
+        const mimeTypes = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        const chosenMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+
+        try {
+          mediaRecorder = new MediaRecorder(
+            combinedStream,
+            chosenMime ? { mimeType: chosenMime, videoBitsPerSecond: 8000000 } : { videoBitsPerSecond: 8000000 }
+          );
+        } catch (err) {
+          showToast('Không khởi tạo được bộ ghi video: ' + err.message, 'error');
+          return;
+        }
+
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `bieu_do_chuyen_dong_1080p_${Date.now()}.webm`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          state.isRecording = false;
+          document.getElementById('recordingOverlay').classList.add('hidden');
+          document.getElementById('txtExportVideo').textContent = 'Xuất Video 1080p (.webm)';
+          showToast('Đã xuất xong video Full HD 1920×1080 (.webm)!', 'success');
+        };
+
+        state.isRecording = true;
+        state.currentT = 0;
+        document.getElementById('recordingOverlay').classList.remove('hidden');
+        document.getElementById('txtExportVideo').textContent = 'Đang ghi 1080p...';
+        mediaRecorder.start(200);
+        togglePlay(true);
+      }
+
+      // =========================================================================
+      // 10. VÒNG LẶP ANIMATION 60FPS & GẮN SỰ KIỆN
+      // =========================================================================
+      let lastFrameTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        const maxT = Math.max(0, state.dataset.months.length - 1);
+        if (state.isPlaying && maxT > 0) {
+          state.currentT += dt * BASE_MONTHS_PER_SEC * state.speedMultiplier;
+          if (state.currentT >= maxT) {
+            state.currentT = maxT;
+            togglePlay(false);
+            if (state.isRecording && mediaRecorder && mediaRecorder.state === 'recording') {
+              setTimeout(() => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+              }, 800);
+            }
+          }
+          document.getElementById('timelineSlider').value = String(state.currentT);
+        }
+
+        const mIdx = Math.min(maxT, Math.round(state.currentT));
+        document.getElementById('lblCurrentMonth').textContent = state.dataset.months[mIdx] || 'Tháng 1';
+        if (mIdx !== lastRenderedVerifyMonth) {
+          renderVerificationTables();
+        }
+
+        renderCanvasFrame();
+        requestAnimationFrame(animate);
+      }
+
+      // Gắn sự kiện Controls
+      document.getElementById('btnViewTop').addEventListener('click', () => setViewMode('top'));
+      document.getElementById('btnViewTopdown').addEventListener('click', () => setViewMode('topdown'));
+      document.getElementById('btnViewSplit').addEventListener('click', () => setViewMode('split'));
+
+      document.getElementById('btnCalcCumulative').addEventListener('click', () => setCalcMode('cumulative'));
+      document.getElementById('btnCalcMonthly').addEventListener('click', () => setCalcMode('monthly'));
+
+      document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setSpeedMultiplier(parseFloat(btn.getAttribute('data-speed')) || 0.5);
+        });
+      });
+
+      document.getElementById('metricSelect').addEventListener('change', e => {
+        state.selectedMetric = e.target.value;
+        rebuildActiveSeries();
+      });
+
+      document.getElementById('groupSelect').addEventListener('change', e => {
+        state.selectedGroup = e.target.value;
+        rebuildActiveSeries();
+      });
+
+      document.getElementById('topNSelect').addEventListener('change', e => {
+        state.topN = parseInt(e.target.value, 10) || 20;
+        renderVerificationTables();
+      });
+
+      document.getElementById('themeSelect').addEventListener('change', e => {
+        state.themePref = e.target.value;
+        applyEffectiveTheme();
+      });
+
+      document.getElementById('chkShowRef100').addEventListener('change', e => {
+        state.showRef100 = e.target.checked;
+      });
+
+      document.getElementById('chkExcludeZero').addEventListener('change', e => {
+        state.excludeSummaryAndZeroPlan = e.target.checked;
+        rebuildActiveSeries();
+      });
+
+      document.getElementById('chkBgm').addEventListener('change', e => {
+        state.bgmEnabled = e.target.checked;
+        if (!state.bgmEnabled) AudioEngine.stopBgm();
+        else if (state.isPlaying) AudioEngine.startBgm();
+      });
+
+      document.getElementById('chkSfx').addEventListener('change', e => {
+        state.sfxEnabled = e.target.checked;
+      });
+
+      document.getElementById('volumeSlider').addEventListener('input', e => {
+        const v = Number(e.target.value) / 100;
+        state.volume = v;
+        document.getElementById('audioVolLabel').textContent = `${e.target.value}%`;
+        AudioEngine.setVolume(v);
+      });
+
+      document.getElementById('customTitleInput').addEventListener('input', e => {
+        state.customTitle = e.target.value;
+      });
+
+      document.getElementById('btnPlayPause').addEventListener('click', () => togglePlay());
+      document.getElementById('btnRestart').addEventListener('click', () => {
+        state.currentT = 0;
+        document.getElementById('timelineSlider').value = '0';
+        togglePlay(true);
+      });
+
+      document.getElementById('timelineSlider').addEventListener('input', e => {
+        state.currentT = parseFloat(e.target.value) || 0;
+        renderVerificationTables();
+      });
+
+      document.getElementById('btnSnapshotPng').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = `bieu_do_1080p_${Date.now()}.png`;
+        a.click();
+        showToast('Đã lưu ảnh chụp Full HD (1920×1080) PNG.', 'success');
+      });
+
+      document.getElementById('btnExportVideo').addEventListener('click', startVideoExport);
+
+      // Modal Nhập dữ liệu
+      const modal = document.getElementById('importModal');
+      const openModal = () => modal.classList.remove('hidden');
+      const closeModal = () => modal.classList.add('hidden');
+
+      document.getElementById('btnOpenImport').addEventListener('click', openModal);
+      document.getElementById('btnFallbackImport').addEventListener('click', openModal);
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+      const switchTab = (tab) => {
+        ['Link', 'Paste', 'File'].forEach(name => {
+          const btn = document.getElementById('tabBtn' + name);
+          const panel = document.getElementById('tabPanel' + name);
+          const active = name === tab;
+          panel.classList.toggle('hidden', !active);
+          btn.className = active
+            ? 'px-3 py-2 text-xs font-bold border-b-2 border-blue-600 text-blue-600 dark:text-amber-400 dark:border-amber-400'
+            : 'px-3 py-2 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200';
+        });
+      };
+
+      document.getElementById('tabBtnLink').addEventListener('click', () => switchTab('Link'));
+      document.getElementById('tabBtnPaste').addEventListener('click', () => switchTab('Paste'));
+      document.getElementById('tabBtnFile').addEventListener('click', () => switchTab('File'));
+
+      document.getElementById('btnSyncNow').addEventListener('click', () => {
+        const url = document.getElementById('sheetUrlInput').value;
+        fetchGoogleSheet(url, false);
+      });
+
+      document.getElementById('btnFetchUrl').addEventListener('click', async () => {
+        const url = document.getElementById('sheetUrlInput').value;
+        const ok = await fetchGoogleSheet(url, false);
+        if (ok) closeModal();
+      });
+
+      document.getElementById('btnParsePaste').addEventListener('click', () => {
+        try {
+          const text = document.getElementById('pasteDataInput').value;
+          const ds = parseTableToDataset(text);
+          applyDatasetToUI(ds);
+          document.getElementById('fallbackNotice').classList.add('hidden');
+          closeModal();
+          showToast(`Đã nạp ${ds.entities.length} đơn vị từ dữ liệu dán!`, 'success');
+        } catch (err) {
+          showToast('Lỗi đọc dữ liệu: ' + err.message, 'error');
+        }
+      });
+
+      document.getElementById('fileUploadInput').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const ds = parseTableToDataset(String(reader.result || ''));
+            applyDatasetToUI(ds);
+            document.getElementById('fallbackNotice').classList.add('hidden');
+            closeModal();
+            showToast(`Đã nạp file "${file.name}" (${ds.entities.length} đơn vị)!`, 'success');
+          } catch (err) {
+            showToast('Lỗi đọc file: ' + err.message, 'error');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // Khởi chạy
+      window.addEventListener('load', () => {
+        applyEffectiveTheme();
+        applyDatasetToUI(buildDemoDataset());
+        setViewMode('split');
+        setCalcMode('cumulative');
+        setSpeedMultiplier(0.5); // Tốc độ mặc định 0.5x
+        updatePlayPauseUI();
+        lastFrameTime = performance.now();
+        requestAnimationFrame(animate);
+        fetchGoogleSheet(document.getElementById('sheetUrlInput').value, true);
+      });
+    })();
+  </script>
+</body>
+</html>
