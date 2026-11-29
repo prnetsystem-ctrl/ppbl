@@ -120,6 +120,23 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 .gdx-bar-row:hover { background: var(--bg); }
 .gdx-bar-row.sel { background: rgba(31,95,191,0.12); outline: 1px solid var(--ac); }
 .gdx-hl { background: rgba(224,161,43,0.3); border-radius: 2px; padding: 0 1px; }
+
+/* --- CSS TAB 9: BIỂU ĐỒ CHUYỂN ĐỘNG --- */
+.race-head {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px; background: var(--cd); border: 1px solid var(--bd);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 10px;
+}
+.race-month-badge {
+    font-size: 20px; font-weight: 800; letter-spacing: 0.5px; color: var(--ac);
+    background: rgba(31,95,191,0.1); padding: 4px 14px; border-radius: 8px;
+    border-left: 4px solid var(--ac);
+}
+.race-ctrl { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; min-width: 220px; }
+.race-ctrl input[type="range"] { flex: 1; max-width: 260px; accent-color: var(--ac); cursor: pointer; }
+.race-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 10px; }
+.race-card { background: var(--cd); border: 1px solid var(--bd); border-radius: 10px; padding: 12px 14px; }
+.race-card canvas { width: 100%; height: 560px; display: block; }
 </style></head>
 
 <body class="locked">
@@ -148,9 +165,10 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     <button data-t="3">3. Khoảng trống &amp; xếp hạng</button>
     <button data-t="4">4. Doanh thu thẻ</button>
     <button data-t="6">5. Đấu thầu</button>
-    <button data-t="5">6. Báo cáo đánh giá tự động</button>
+    <button data-t="5">6. Báo cáo tự động</button>
     <button data-t="7">7. Danh sách GĐX</button>
     <button data-t="8">8. Doanh thu điểm</button>
+    <button data-t="9">9. Biểu đồ</button>
 </div>
 <div class="bar" id="fb">
     <label>Nhóm đơn vị <select id="fg">
@@ -216,7 +234,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 <!-- TAB 4: DOANH THU THẺ -->
 <div class="v2" id="p4"><div class="kp" id="k4"></div><div class="grid"><div class="c"><h2>Kinh doanh thẻ theo tháng</h2><div id="g4"></div><div class="lg">Cột đỏ = tháng thẻ âm (cần rà soát điều chỉnh/hoàn trừ). Thẻ nằm trong tổng thực hiện, chưa có KH riêng.</div></div><div class="c"><h2>Đơn vị có thẻ cao nhất</h2><div id="tk"></div></div><div class="c"><h2>Theo nhóm đơn vị</h2><div id="tg"></div></div><div class="c" style="grid-column:1/-1"><h2>Đơn vị bị âm thẻ (theo tháng đã chọn)</h2><div class="sc" id="ng"></div></div></div></div>
 
-<!-- TAB 6: BÁO CÁO ĐÁNH GIÁ TỰ ĐỘNG -->
+<!-- TAB 6: BÁO CÁO TỰ ĐỘNG -->
 <div class="v2" id="p5"><div class="rp" id="rp"></div></div>
 
 <!-- TAB 5: ĐẤU THẦU -->
@@ -323,6 +341,32 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
             <span class="lg" id="dtd-count-info"></span>
         </div>
         <div class="sc" id="dtd-table-wrap"></div>
+    </div>
+</div>
+
+<!-- TAB 9: BIỂU ĐỒ CHUYỂN ĐỘNG -->
+<div class="v2" id="p9">
+    <div class="race-head">
+        <div>
+            <div class="t-h3" style="margin:0 0 2px">BIỂU ĐỒ CHUYỂN ĐỘNG · TỶ LỆ HOÀN THÀNH KH NĂM LŨY KẾ (%)</div>
+            <div class="lg">Chuẩn hóa theo công thức: (Tổng Thực hiện lũy kế / Tổng Kế hoạch 12 tháng) × 100% · Tốc độ 0.5x</div>
+        </div>
+        <div class="race-month-badge" id="race-month-lbl">THÁNG 1</div>
+        <div class="race-ctrl">
+            <button class="btn" id="race-play-btn" onclick="toggleRacePlay()" style="background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600">⏸ Tạm dừng</button>
+            <button class="btn" onclick="restartRace()">↺ Chạy lại</button>
+            <input type="range" id="race-slider" min="0" max="1" step="0.01" value="0" oninput="seekRace(this.value)">
+        </div>
+    </div>
+    <div class="race-grid">
+        <div class="race-card">
+            <div class="t-h3" style="color:var(--g);margin-bottom:8px">🏆 TOP 20 ĐƠN VỊ DẪN ĐẦU (% KH NĂM LŨY KẾ)</div>
+            <canvas id="race-top"></canvas>
+        </div>
+        <div class="race-card">
+            <div class="t-h3" style="color:var(--r);margin-bottom:8px">📉 BOTTOM 20 ĐƠN VỊ CẦN THÚC ĐẨY (% KH NĂM LŨY KẾ)</div>
+            <canvas id="race-bot"></canvas>
+        </div>
     </div>
 </div>
 
@@ -972,7 +1016,7 @@ function all(){
 }
 
 // ==============================================
-// ĐIỀU HƯỚNG BỘ LỌC KỲ VÀ THÁNG
+// ĐIỀU HƯỚNG BỘ LỌC KỲ, THÁNG & CHUYỂN TAB
 // ==============================================
 $('fm').addEventListener('input', e => { 
     if($('fm').value !== '0') $('fq').value = '0'; 
@@ -987,7 +1031,12 @@ $('fq').addEventListener('input', e => {
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
     document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));
     document.querySelectorAll('.v2').forEach(x=>x.classList.toggle('on',x.id=='p'+b.dataset.t));
-    $('fb').style.display=(b.dataset.t=='5'||b.dataset.t=='6'||b.dataset.t=='7'||b.dataset.t=='8')?'none':'flex';
+    $('fb').style.display=(b.dataset.t=='5'||b.dataset.t=='6'||b.dataset.t=='7'||b.dataset.t=='8'||b.dataset.t=='9')?'none':'flex';
+    if (b.dataset.t === '9') {
+        startRaceTab();
+    } else {
+        pauseRaceTab();
+    }
 }));
 
 // ==============================================
@@ -1134,6 +1183,7 @@ async function loadGoogleSheetData() {
             $('fu').innerHTML = '<option value="">— Tất cả đơn vị —</option>';
             V_data.forEach(v=>$('fu').add(new Option(v[0],v[0])));
             all();
+            initRaceData();
         } else {
              $('loading').innerHTML = `<b>LỖI DỮ LIỆU:</b><br><br>Không tìm thấy dữ liệu hợp lệ trong Sheet Doanh thu.`;
         }
@@ -2110,7 +2160,6 @@ async function loadDtdData() {
             }
         }
 
-        // Kiểm tra cột Thẻ: nếu đang là đơn vị đồng (max >= 100.000) thì chia 1.000.000 để quy về triệu đồng
         DTD_NumCols.forEach(c => {
             if (c.norm.includes('the')) {
                 let maxAbs = 0;
@@ -2127,7 +2176,6 @@ async function loadDtdData() {
             DTD_NumCols.find(c => c.norm.includes('doanh thu') || c.norm.includes('thuc hien')) ||
             DTD_NumCols[DTD_NumCols.length - 1] || null;
 
-        // Cột Doanh thu Bán lẻ dùng cho biểu đồ "Doanh thu theo Bưu điện Xã/Phường"
         DTD_BlCol =
             DTD_NumCols.find(c => c.norm.includes('ban le') || c.norm === 'bl' || c.norm.includes('dt bl')) ||
             DTD_PrimaryCol;
@@ -2148,13 +2196,9 @@ async function loadDtdData() {
             const checkTotal = stripVN(bdt + ' ' + bdx + ' ' + diemRaw);
             if (checkTotal === 'tong' || checkTotal === 'tong cong' || checkTotal.startsWith('tong cong ')) continue;
 
-            // 1. Bỏ "..số-" trước BĐT/TP/TT
             bdt = bdt.replace(/^\d+\s*[-–—]\s*/, '').trim();
-
-            // 2. Bỏ 5 ký tự đầu trước BĐX/P
             if (bdx.length > 5) bdx = bdx.slice(5).trim();
 
-            // 3. Tách 6 ký tự đầu tiên trước Điểm bán thành Mã điểm bán, bỏ 6 ký tự đầu và dấu "-" ở Điểm bán
             let diem = diemRaw;
             if (diemRaw.length > 6) {
                 maDiem = diemRaw.slice(0, 6).trim();
@@ -2320,7 +2364,6 @@ function renderDtdTab() {
     ];
     $('dtd-kpi').innerHTML = kpiArr.map(([x,y]) => `<div class="k"><span>${x}</span><b>${y}</b></div>`).join('');
 
-    // Biểu đồ Doanh thu theo Bưu điện Xã/Phường (Doanh thu bán lẻ)
     const bdxBase = DTD_Data.filter(d => {
         if (fBdt && d.bdt !== fBdt) return false;
         if (fMonth && d.thang !== fMonth) return false;
@@ -2343,7 +2386,6 @@ function renderDtdTab() {
         </div>
     `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
 
-    // Biểu đồ Top 15 Điểm bán
     const diemMap = {};
     DTD_Filtered.forEach(d => {
         const key = d.maDiem + '||' + d.diem + '||' + d.bdt;
@@ -2445,4 +2487,240 @@ function renderDtdTable() {
         </div>
     `;
 }
+
+// ==============================================
+// TAB 9: STUDIO BIỂU ĐỒ CHUYỂN ĐỘNG (TOP 20 & BOTTOM 20)
+// ==============================================
+const RACE_PALETTE = [
+    '#1f5fbf','#2e9e5b','#e67e22','#8e44ad','#16a085','#d64545',
+    '#2980b9','#27ae60','#d35400','#9b59b6','#00a8ff','#e84393',
+    '#0097e6','#44bd32','#e1b12c','#c23616','#40739e','#718093'
+];
+let raceUnits = [];
+let racePos = 0;
+let racePlaying = false;
+let raceRaf = null;
+let raceLastTs = 0;
+
+function initRaceData() {
+    raceUnits = [];
+    if (!V_data.length || !max_month_th) return;
+
+    const valid = V_data.filter(v => v[1] !== 'Khác' && (v[2] + v[3] + v[4]) > 0);
+    valid.forEach((v, idx) => {
+        const khY = v[2] + v[3] + v[4];
+        const series = [];
+        let cum = 0;
+        for (let m = 0; m < max_month_th; m++) {
+            cum += (v[5][m] || 0) + (v[6][m] || 0) + (v[7][m] || 0);
+            series.push(khY > 0 ? (cum / khY) * 100 : 0);
+        }
+        raceUnits.push({
+            name: v[0],
+            group: v[1],
+            color: RACE_PALETTE[idx % RACE_PALETTE.length],
+            series
+        });
+    });
+
+    const slider = $('race-slider');
+    if (slider) {
+        slider.max = Math.max(0, max_month_th - 1);
+        slider.value = 0;
+    }
+    racePos = 0;
+}
+
+function startRaceTab() {
+    if (!raceUnits.length) initRaceData();
+    racePlaying = true;
+    updateRacePlayBtn();
+    raceLastTs = performance.now();
+    if (raceRaf) cancelAnimationFrame(raceRaf);
+    raceRaf = requestAnimationFrame(raceLoop);
+}
+
+function pauseRaceTab() {
+    racePlaying = false;
+    updateRacePlayBtn();
+    if (raceRaf) { cancelAnimationFrame(raceRaf); raceRaf = null; }
+}
+
+function toggleRacePlay() {
+    if (racePlaying) {
+        pauseRaceTab();
+    } else {
+        if (racePos >= Math.max(0, max_month_th - 1)) racePos = 0;
+        startRaceTab();
+    }
+}
+
+function restartRace() {
+    racePos = 0;
+    if ($('race-slider')) $('race-slider').value = 0;
+    startRaceTab();
+}
+
+function seekRace(val) {
+    racePos = parseFloat(val) || 0;
+    drawRaceFrames();
+}
+
+function updateRacePlayBtn() {
+    const btn = $('race-play-btn');
+    if (btn) btn.innerText = racePlaying ? '⏸ Tạm dừng' : '▶ Phát';
+}
+
+function raceLoop(ts) {
+    if (!racePlaying) return;
+    const dt = Math.min((ts - raceLastTs) / 1000, 0.1);
+    raceLastTs = ts;
+
+    const maxIdx = Math.max(0, max_month_th - 1);
+    // Tốc độ mặc định 0.5x (~4 giây mỗi tháng)
+    racePos += dt * 0.25;
+    if (racePos >= maxIdx) {
+        racePos = maxIdx;
+        racePlaying = false;
+        updateRacePlayBtn();
+    }
+    if ($('race-slider')) $('race-slider').value = racePos.toFixed(3);
+    drawRaceFrames();
+    if (racePlaying) raceRaf = requestAnimationFrame(raceLoop);
+}
+
+function getInterpolatedRaceItems(pos) {
+    const maxIdx = Math.max(0, max_month_th - 1);
+    const clamped = Math.max(0, Math.min(pos, maxIdx));
+    const i0 = Math.floor(clamped);
+    const i1 = Math.min(i0 + 1, maxIdx);
+    const t = clamped - i0;
+
+    return raceUnits.map(u => {
+        const v0 = u.series[i0] || 0;
+        const v1 = u.series[i1] || 0;
+        return {
+            name: u.name,
+            color: u.color,
+            val: v0 + (v1 - v0) * t
+        };
+    });
+}
+
+function drawRaceFrames() {
+    if (!raceUnits.length) return;
+    const monthNum = Math.min(max_month_th, Math.floor(racePos) + 1);
+    if ($('race-month-lbl')) {
+        $('race-month-lbl').innerText = `THÁNG ${monthNum} / ${latest_year}`;
+    }
+
+    const items = getInterpolatedRaceItems(racePos);
+    const top20 = [...items].sort((a, b) => b.val - a.val).slice(0, 20);
+    const bot20 = [...items].sort((a, b) => a.val - b.val).slice(0, 20);
+
+    drawSingleRaceCanvas($('race-top'), top20, false);
+    drawSingleRaceCanvas($('race-bot'), bot20, true);
+}
+
+function drawSingleRaceCanvas(canvas, list, isBottom) {
+    if (!canvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const Wc = Math.max(320, rect.width || 560);
+    const Hc = Math.max(460, rect.height || 560);
+
+    if (canvas.width !== Math.round(Wc * dpr) || canvas.height !== Math.round(Hc * dpr)) {
+        canvas.width = Math.round(Wc * dpr);
+        canvas.height = Math.round(Hc * dpr);
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cs = getComputedStyle(document.documentElement);
+    const txColor = cs.getPropertyValue('--tx').trim() || '#1b2430';
+    const muColor = cs.getPropertyValue('--mu').trim() || '#6b7686';
+    const bdColor = cs.getPropertyValue('--bd').trim() || '#e2e6ec';
+    const bgColor = cs.getPropertyValue('--cd').trim() || '#ffffff';
+
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, Wc, Hc);
+
+    const padL = 138, padR = 62, padT = 10, padB = 18;
+    const chartW = Math.max(80, Wc - padL - padR);
+    const chartH = Hc - padT - padB;
+    const n = Math.max(list.length, 1);
+    const rowH = chartH / 20;
+    const barH = Math.max(10, rowH * 0.68);
+
+    const maxVal = Math.max(100, ...list.map(d => d.val)) * 1.08;
+
+    // Vẽ đường lưới dọc & mốc 100%
+    ctx.strokeStyle = bdColor;
+    ctx.lineWidth = 1;
+    ctx.font = '10px system-ui, -apple-system, sans-serif';
+    ctx.fillStyle = muColor;
+    ctx.textAlign = 'center';
+    const ticks = 4;
+    for (let i = 0; i <= ticks; i++) {
+        const tv = (maxVal / ticks) * i;
+        const x = padL + (tv / maxVal) * chartW;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, Hc - padB);
+        ctx.stroke();
+        ctx.fillText(Math.round(tv) + '%', x, Hc - 4);
+    }
+
+    // Mốc 100% nổi bật
+    if (100 <= maxVal) {
+        const x100 = padL + (100 / maxVal) * chartW;
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = muColor;
+        ctx.beginPath();
+        ctx.moveTo(x100, padT);
+        ctx.lineTo(x100, Hc - padB);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // Vẽ từng thanh đơn vị
+    list.forEach((item, idx) => {
+        const y = padT + idx * rowH + (rowH - barH) / 2;
+        const bw = Math.max(2, (Math.max(0, item.val) / maxVal) * chartW);
+
+        // Thanh bar bo góc phải
+        ctx.fillStyle = isBottom ? (item.val < 50 ? '#d64545' : '#e0a12b') : item.color;
+        ctx.beginPath();
+        const r = Math.min(4, barH / 2, bw / 2);
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + bw - r, y);
+        ctx.quadraticCurveTo(padL + bw, y, padL + bw, y + r);
+        ctx.lineTo(padL + bw, y + barH - r);
+        ctx.quadraticCurveTo(padL + bw, y + barH, padL + bw - r, y + barH);
+        ctx.lineTo(padL, y + barH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tên đơn vị bên trái
+        ctx.fillStyle = txColor;
+        ctx.font = '600 11.5px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        let label = `${idx + 1}. ${item.name}`;
+        if (label.length > 21) label = label.slice(0, 20) + '…';
+        ctx.fillText(label, padL - 8, y + barH / 2);
+
+        // Giá trị % bên phải
+        ctx.fillStyle = txColor;
+        ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(item.val.toFixed(1) + '%', padL + bw + 6, y + barH / 2);
+    });
+}
+
+window.addEventListener('resize', () => {
+    if ($('p9') && $('p9').classList.contains('on')) drawRaceFrames();
+});
 </script></body></html>
