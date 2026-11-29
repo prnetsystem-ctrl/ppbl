@@ -92,7 +92,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 .copy-btn:hover { background: #154c9c; }
 .copy-btn.copied { background: var(--g); }
 
-/* --- CSS TAB 7 & TAB 8 --- */
+/* --- CSS TAB DOANH THU ĐIỂM & DANH SÁCH GĐX --- */
 .gdx-bar { flex-wrap: nowrap; gap: 8px; }
 .gdx-bar label { white-space: nowrap; }
 @media (max-width: 900px) { .gdx-bar { flex-wrap: wrap; } }
@@ -121,7 +121,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 .gdx-bar-row.sel { background: rgba(31,95,191,0.12); outline: 1px solid var(--ac); }
 .gdx-hl { background: rgba(224,161,43,0.3); border-radius: 2px; padding: 0 1px; }
 
-/* --- CSS TAB 9: IFRAME BIỂU ĐỒ CHUYỂN ĐỘNG --- */
+/* --- CSS TAB 8: IFRAME BIỂU ĐỒ CHUYỂN ĐỘNG --- */
 .studio-wrap {
     background: var(--cd);
     border: 1px solid var(--bd);
@@ -129,16 +129,9 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     overflow: hidden;
     position: relative;
 }
-.studio-toolbar {
-    display: flex;
-    justify-content: flex-end;
-    padding: 6px 10px;
-    border-bottom: 1px solid var(--bd);
-    background: var(--bg);
-}
 #studio-iframe {
     width: 100%;
-    height: calc(100vh - 170px);
+    height: calc(100vh - 135px);
     min-height: 680px;
     border: none;
     display: block;
@@ -169,13 +162,13 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 <div class="tabs">
     <button data-t="1" class="on">1. Tổng quan</button>
     <button data-t="u">2. Kết quả đơn vị</button>
-    <button data-t="3">3. Khoảng trống &amp; xếp hạng</button>
+    <button data-t="3">3. Khoảng trống</button>
     <button data-t="4">4. Doanh thu thẻ</button>
     <button data-t="6">5. Đấu thầu</button>
     <button data-t="5">6. Báo cáo tự động</button>
-    <button data-t="7">7. Danh sách GĐX</button>
-    <button data-t="8">8. Doanh thu điểm</button>
-    <button data-t="9">9. Biểu đồ</button>
+    <button data-t="8">7. Doanh thu điểm</button>
+    <button data-t="9">8. Biểu đồ</button>
+    <button data-t="7">9. Danh sách GĐX</button>
 </div>
 <div class="bar" id="fb">
     <label>Nhóm đơn vị <select id="fg">
@@ -235,7 +228,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     <div id="ud"></div>
 </div>
 
-<!-- TAB 3: KHOẢNG TRỐNG & XẾP HẠNG -->
+<!-- TAB 3: KHOẢNG TRỐNG -->
 <div class="v2" id="p3"><div class="grid"><div class="c"><h2>Xếp hạng % mục tiêu lũy kế</h2><div id="rk"></div><div class="lg">Vạch đứt = 100% mục tiêu lũy kế · xanh ≥100%, vàng ≥70%, đỏ &lt;70%</div></div><div class="c"><h2>10 đơn vị thiếu nhiều nhất</h2><div id="pa"></div></div><div class="c"><h2>Heatmap % KH năm theo kênh (top 12 đơn vị khoảng trống)</h2><div class="sc" id="hm"></div></div></div></div>
 
 <!-- TAB 4: DOANH THU THẺ -->
@@ -265,47 +258,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     </div>
 </div>
 
-<!-- TAB 7: DANH SÁCH GĐX -->
-<div class="v2" id="p7">
-    <div class="bar gdx-bar" style="margin-bottom:10px">
-        <label style="flex:1;min-width:180px">Tìm nhanh
-            <input type="search" id="gdx-q" placeholder="Tên GĐX, SĐT, HRM, phụ trách, Bưu cục/BĐ-VHX, loại hình..." style="width:100%;min-width:150px" oninput="onGdxFilterChange()">
-        </label>
-        <label>Khu vực
-            <select id="gdx-kv" style="max-width:125px" onchange="onGdxKvChange()"><option value="">Tất cả KV</option></select>
-        </label>
-        <label>BĐT/TP
-            <select id="gdx-bdt" style="max-width:170px" onchange="onGdxFilterChange()"><option value="">Tất cả BĐT/TP</option></select>
-        </label>
-        <button class="btn" onclick="resetGdxFilters()" style="white-space:nowrap;flex-shrink:0;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-weight:600">↺ Xóa lọc</button>
-    </div>
-
-    <div id="gdx-title"></div>
-    <div class="kp" id="gdx-kpi">
-        <div class="k"><span>Đang tải danh sách GĐX...</span><b>...</b></div>
-    </div>
-
-    <div class="grid" style="margin-bottom:10px">
-        <div class="c">
-            <div class="t-h3">SỐ LƯỢNG GĐX THEO BĐT/TP <span class="lg" style="font-weight:normal;text-transform:none">(bấm vào dòng để lọc nhanh)</span></div>
-            <div class="gdx-chart-scroll" id="gdx-bdt-chart"></div>
-        </div>
-        <div class="c">
-            <div class="t-h3">PHÂN BỔ GĐX THEO KHU VỰC <span class="lg" style="font-weight:normal;text-transform:none">(bấm vào dòng để lọc nhanh)</span></div>
-            <div class="gdx-chart-scroll" id="gdx-kv-chart"></div>
-        </div>
-    </div>
-
-    <div class="c">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-            <div class="t-h3" style="margin:0">DANH SÁCH TRA CỨU GIÁM ĐỐC XÃ (GĐX) &amp; ĐIỂM BÁN</div>
-            <span class="lg" id="gdx-count-info"></span>
-        </div>
-        <div class="sc" id="gdx-table-wrap"></div>
-    </div>
-</div>
-
-<!-- TAB 8: DOANH THU ĐIỂM -->
+<!-- TAB 7: DOANH THU ĐIỂM -->
 <div class="v2" id="p8">
     <div class="bar gdx-bar" style="margin-bottom:10px">
         <label style="flex:1;min-width:170px">Tìm nhanh
@@ -351,13 +304,50 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     </div>
 </div>
 
-<!-- TAB 9: BIỂU ĐỒ CHUYỂN ĐỘNG (NHÚNG IFRAME bieu-do.html) -->
+<!-- TAB 8: BIỂU ĐỒ CHUYỂN ĐỘNG (NHÚNG IFRAME bieu-do.html) -->
 <div class="v2" id="p9">
     <div class="studio-wrap">
-        <div class="studio-toolbar">
-            <button class="btn" onclick="reloadStudioIframe()" style="font-size:12px;font-weight:600">↺ Tải lại biểu đồ</button>
-        </div>
         <iframe id="studio-iframe" title="Studio Biểu đồ Chuyển động" onload="hideStudioControls(this)"></iframe>
+    </div>
+</div>
+
+<!-- TAB 9: DANH SÁCH GĐX -->
+<div class="v2" id="p7">
+    <div class="bar gdx-bar" style="margin-bottom:10px">
+        <label style="flex:1;min-width:180px">Tìm nhanh
+            <input type="search" id="gdx-q" placeholder="Tên GĐX, SĐT, HRM, phụ trách, Bưu cục/BĐ-VHX, loại hình..." style="width:100%;min-width:150px" oninput="onGdxFilterChange()">
+        </label>
+        <label>Khu vực
+            <select id="gdx-kv" style="max-width:125px" onchange="onGdxKvChange()"><option value="">Tất cả KV</option></select>
+        </label>
+        <label>BĐT/TP
+            <select id="gdx-bdt" style="max-width:170px" onchange="onGdxFilterChange()"><option value="">Tất cả BĐT/TP</option></select>
+        </label>
+        <button class="btn" onclick="resetGdxFilters()" style="white-space:nowrap;flex-shrink:0;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-weight:600">↺ Xóa lọc</button>
+    </div>
+
+    <div id="gdx-title"></div>
+    <div class="kp" id="gdx-kpi">
+        <div class="k"><span>Đang tải danh sách GĐX...</span><b>...</b></div>
+    </div>
+
+    <div class="grid" style="margin-bottom:10px">
+        <div class="c">
+            <div class="t-h3">SỐ LƯỢNG GĐX THEO BĐT/TP <span class="lg" style="font-weight:normal;text-transform:none">(bấm vào dòng để lọc nhanh)</span></div>
+            <div class="gdx-chart-scroll" id="gdx-bdt-chart"></div>
+        </div>
+        <div class="c">
+            <div class="t-h3">PHÂN BỔ GĐX THEO KHU VỰC <span class="lg" style="font-weight:normal;text-transform:none">(bấm vào dòng để lọc nhanh)</span></div>
+            <div class="gdx-chart-scroll" id="gdx-kv-chart"></div>
+        </div>
+    </div>
+
+    <div class="c">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <div class="t-h3" style="margin:0">DANH SÁCH TRA CỨU GIÁM ĐỐC XÃ (GĐX) &amp; ĐIỂM BÁN</div>
+            <span class="lg" id="gdx-count-info"></span>
+        </div>
+        <div class="sc" id="gdx-table-wrap"></div>
     </div>
 </div>
 
@@ -1031,16 +1021,8 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
 }));
 
 // ==============================================
-// TAB 9: XỬ LÝ IFRAME bieu-do.html & ẨN THANH TÙY CHỌN
+// TAB 8: XỬ LÝ IFRAME bieu-do.html & ẨN THANH TÙY CHỌN
 // ==============================================
-function reloadStudioIframe() {
-    const iframe = $('studio-iframe');
-    if (iframe) {
-        studioLoaded = true;
-        iframe.src = 'bieu-do.html?_t=' + new Date().getTime();
-    }
-}
-
 function hideStudioControls(iframe) {
     try {
         const doc = iframe.contentDocument || iframe.contentWindow.document;
@@ -1664,7 +1646,7 @@ window.renderTenderTab = function() {
 }
 
 // ==============================================
-// FETCH & RENDER TAB 7: DANH SÁCH GĐX + SHEET ĐIỂM
+// FETCH & RENDER TAB 9: DANH SÁCH GĐX + SHEET ĐIỂM
 // ==============================================
 function parseDiemRows(text) {
     const exactByProv = {};
@@ -2112,7 +2094,7 @@ function renderGdxTable() {
 }
 
 // ==============================================
-// FETCH & RENDER TAB 8: DOANH THU ĐIỂM (gid=1456779953)
+// FETCH & RENDER TAB 7: DOANH THU ĐIỂM (gid=1456779953)
 // ==============================================
 async function loadDtdData() {
     try {
