@@ -79,7 +79,7 @@ tbody tr:hover{background:var(--bg)}
 <h1>Báo cáo Tồn kho Dịch vụ Phân phối Bán lẻ trên mạng lưới Bưu điện</h1>
 <div class="sub" id="tk-sub">Đang đồng bộ dữ liệu tồn kho tự động... · ThanhDD - Phòng TCBL</div>
 
-<!-- THANH BỘ LỌC TRÊN 1 HÀNG (ĐÃ BỎ KÊNH BÁN) -->
+<!-- THANH BỘ LỌC TRÊN 1 HÀNG -->
 <div class="bar" id="tk-bar">
     <label class="grow">Tìm nhanh
         <input type="search" id="f-q" placeholder="Tìm Tỉnh, Huyện, Điểm bán, NCC, Mã SP, Sản phẩm..." oninput="onSearchInput()">
@@ -108,11 +108,11 @@ tbody tr:hover{background:var(--bg)}
 
     <div class="grid">
         <div class="c">
-            <div class="t-h3">GIÁ TRỊ TỒN KHO THEO TỈNH / BĐT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="t-h3">GIÁ TRỊ TỒN KHO THEO GIÁ VỐN — TỈNH / BĐT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
             <div class="chart-scroll" id="tk-chart-tinh"></div>
         </div>
         <div class="c">
-            <div class="t-h3">TOP 20 NHÀ CUNG CẤP (NCC) TỒN KHO CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="t-h3">TOP 20 NHÀ CUNG CẤP (NCC) TỒN KHO THEO GIÁ VỐN <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
             <div class="chart-scroll" id="tk-chart-ncc"></div>
         </div>
     </div>
@@ -128,7 +128,7 @@ tbody tr:hover{background:var(--bg)}
 
 <script>
 // ==============================================
-// NGUỒN DỮ LIỆU TỒN KHO MỚI (gid=361502406)
+// NGUỒN DỮ LIỆU TỒN KHO (gid=361502406)
 // ==============================================
 const SHEET_ID = "1DY1LnfmEkhiG4viJVI6JdOvyZHmCRysCpCSzifJDGTs";
 const SHEET_GID = "361502406";
@@ -157,12 +157,18 @@ function parseNum(str) {
     return isFinite(v) ? v : 0;
 }
 
+// Bỏ mã hiển thị trước tên Huyện (VD: "1100-Bưu điện Trung tâm 1" -> "Bưu điện Trung tâm 1")
+function cleanHuyen(s) {
+    const t = cleanText(s);
+    if (!t) return '';
+    return t.replace(/^\s*\d+\s*[-–—]\s*/, '').trim();
+}
+
 // Lưu trữ tối ưu bộ nhớ cho 250.000+ dòng bằng String Interning
 const dictTinh = [], mapTinh = new Map();
 const dictHuyen = [], mapHuyen = new Map();
 const dictDiem = [], mapDiem = new Map();
 const dictNcc = [], mapNcc = new Map();
-const dictNganh = [], mapNganh = new Map();
 const dictDvt = [], mapDvt = new Map();
 
 function intern(val, arr, map) {
@@ -177,9 +183,9 @@ function intern(val, arr, map) {
 }
 
 let ROW_COUNT = 0;
-let colTinh, colHuyen, colDiem, colNcc, colNganh, colDvt;
-let colMaDiem = [], colMaSp = [], colTenSp = [], colKho = [];
-let colGiaBl, colGtBl, colGiaVon, colGtVon, colSl;
+let colTinh, colHuyen, colDiem, colNcc, colDvt;
+let colMaSp = [], colTenSp = [];
+let colGiaBl, colGtVon, colSl;
 
 let filteredIdx = [];
 let currentPage = 0;
@@ -247,30 +253,22 @@ async function loadData() {
 
         const iTinh   = findCol(['tinh'], 1);
         const iHuyen  = findCol(['huyen', 'bdx', 'buu dien xa'], 2);
-        const iMaDiem = findCol(['ma diem'], 3);
         const iDiem   = findCol(['diem ban'], 4);
         const iNcc    = findCol(['ncc', 'nha cung cap'], 5);
-        const iNganh  = findCol(['nganh hang'], 8);
         const iGiaBl  = findCol(['gia ban le'], 9);
-        const iGtBl   = findCol(['gia tri ton kho theo gia ban le', 'ton kho theo gia ban le'], 10);
-        const iGiaVon = findCol(['gia von'], 11);
         const iGtVon  = findCol(['gia tri ton kho theo gia von', 'ton kho theo gia von'], 12);
         const iMaSp   = findCol(['ma sp'], 13);
         const iTenSp  = findCol(['san pham'], 14);
         const iSl     = findCol(['so luong'], 15);
         const iDvt    = findCol(['dvt', 'don vi tinh'], 16);
-        const iKho    = findCol(['kho'], 17);
 
         const maxN = lines.length - 1;
         colTinh  = new Uint16Array(maxN);
         colHuyen = new Uint32Array(maxN);
         colDiem  = new Uint32Array(maxN);
         colNcc   = new Uint16Array(maxN);
-        colNganh = new Uint16Array(maxN);
         colDvt   = new Uint16Array(maxN);
         colGiaBl = new Float64Array(maxN);
-        colGtBl  = new Float64Array(maxN);
-        colGiaVon= new Float64Array(maxN);
         colGtVon = new Float64Array(maxN);
         colSl    = new Float64Array(maxN);
 
@@ -287,22 +285,17 @@ async function loadData() {
             if (!tinh && !diem && !tenSp) continue;
 
             colTinh[n]  = intern(tinh || 'Chưa rõ', dictTinh, mapTinh);
-            colHuyen[n] = intern(cleanText(c[iHuyen]), dictHuyen, mapHuyen);
+            colHuyen[n] = intern(cleanHuyen(c[iHuyen]), dictHuyen, mapHuyen);
             colDiem[n]  = intern(diem || 'Chưa rõ', dictDiem, mapDiem);
             colNcc[n]   = intern(cleanText(c[iNcc]) || 'Chưa rõ NCC', dictNcc, mapNcc);
-            colNganh[n] = intern(cleanText(c[iNganh]), dictNganh, mapNganh);
             colDvt[n]   = intern(cleanText(c[iDvt]), dictDvt, mapDvt);
 
-            colMaDiem.push(cleanText(c[iMaDiem]));
             colMaSp.push(cleanText(c[iMaSp]));
             colTenSp.push(tenSp);
-            colKho.push(cleanText(c[iKho]));
 
-            colGiaBl[n]  = parseNum(c[iGiaBl]);
-            colGtBl[n]   = parseNum(c[iGtBl]);
-            colGiaVon[n] = parseNum(c[iGiaVon]);
-            colGtVon[n]  = parseNum(c[iGtVon]);
-            colSl[n]     = parseNum(c[iSl]);
+            colGiaBl[n] = parseNum(c[iGiaBl]);
+            colGtVon[n] = parseNum(c[iGtVon]);
+            colSl[n]    = parseNum(c[iSl]);
             n++;
         }
 
@@ -431,9 +424,10 @@ function applyFilters() {
     const nId = fNcc ? mapNcc.get(fNcc) : -1;
 
     filteredIdx = [];
-    let sumGtBl = 0, sumGtVon = 0, sumSl = 0;
+    let sumGtVon = 0, sumSl = 0;
     const diemSet = new Set();
     const spSet = new Set();
+    const nccSet = new Set();
     const tinhSum = new Float64Array(dictTinh.length);
     const nccSum = new Float64Array(dictNcc.length);
 
@@ -447,7 +441,6 @@ function applyFilters() {
             const hay = stripVN(
                 dictTinh[colTinh[i]] + ' ' +
                 dictHuyen[colHuyen[i]] + ' ' +
-                colMaDiem[i] + ' ' +
                 dictDiem[colDiem[i]] + ' ' +
                 dictNcc[colNcc[i]] + ' ' +
                 colMaSp[i] + ' ' +
@@ -457,14 +450,14 @@ function applyFilters() {
         }
 
         filteredIdx.push(i);
-        const gtBl = colGtBl[i];
-        sumGtBl += gtBl;
-        sumGtVon += colGtVon[i];
+        const gtVon = colGtVon[i];
+        sumGtVon += gtVon;
         sumSl += colSl[i];
         diemSet.add(colTinh[i] + '|' + colDiem[i]);
         if (colMaSp[i]) spSet.add(colMaSp[i]);
-        tinhSum[colTinh[i]] += gtBl;
-        nccSum[colNcc[i]] += gtBl;
+        nccSet.add(colNcc[i]);
+        tinhSum[colTinh[i]] += gtVon;
+        nccSum[colNcc[i]] += gtVon;
     }
 
     // Tiêu đề trạng thái
@@ -479,11 +472,11 @@ function applyFilters() {
 
     // KPI
     const kpis = [
-        ['Giá trị tồn (Giá bán lẻ)', `<span style="color:var(--ac)">${fmtTr(sumGtBl)} tr</span>`, `${fmt(sumGtBl)} đ`],
-        ['Giá trị tồn (Giá vốn)', `<span style="color:var(--g)">${fmtTr(sumGtVon)} tr</span>`, `${fmt(sumGtVon)} đ`],
+        ['Giá trị tồn theo giá vốn', `<span style="color:var(--ac)">${fmtTr(sumGtVon)} tr</span>`, `${fmt(sumGtVon)} đ`],
         ['Tổng số lượng tồn', fmt(sumSl), `${fmt(filteredIdx.length)} dòng hàng`],
         ['Số điểm bán có tồn', fmt(diemSet.size), 'Điểm giao dịch / kho'],
-        ['Số mã sản phẩm (SKU)', fmt(spSet.size), 'Mã SP NCC khác nhau']
+        ['Số mã sản phẩm (SKU)', fmt(spSet.size), 'Mã SP NCC khác nhau'],
+        ['Số nhà cung cấp (NCC)', fmt(nccSet.size), 'NCC đang có tồn kho']
     ];
     $('tk-kpi').innerHTML = kpis.map(([l, v, s]) => `<div class="k"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
 
@@ -518,8 +511,8 @@ function applyFilters() {
         </div>
     `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
 
-    // Sắp xếp giảm dần theo Giá trị tồn bán lẻ (chỉ sort nếu <= 80.000 dòng để mượt tức thì, hoặc sort toàn bộ nhanh bằng Float64Array)
-    filteredIdx.sort((a, b) => colGtBl[b] - colGtBl[a]);
+    // Sắp xếp giảm dần theo Giá trị tồn kho theo giá vốn
+    filteredIdx.sort((a, b) => colGtVon[b] - colGtVon[a]);
     renderTable();
 }
 
@@ -551,16 +544,14 @@ function renderTable() {
         <td class="num">${start + k + 1}</td>
         <td><span class="badge">${esc(dictTinh[colTinh[idx]])}</span></td>
         <td>${esc(dictHuyen[colHuyen[idx]] || '–')}</td>
-        <td style="white-space:nowrap">${esc(colMaDiem[idx] || '–')}</td>
         <td><b>${esc(dictDiem[colDiem[idx]])}</b></td>
         <td>${esc(dictNcc[colNcc[idx]])}</td>
+        <td class="rgt">${fmt(colGiaBl[idx])}</td>
+        <td class="rgt"><b>${fmt(colGtVon[idx])}</b></td>
         <td style="white-space:nowrap">${esc(colMaSp[idx] || '–')}</td>
         <td>${esc(colTenSp[idx] || '–')}</td>
-        <td style="text-align:center">${esc(dictDvt[colDvt[idx]] || '–')}</td>
         <td class="rgt"><b>${fmt(colSl[idx])}</b></td>
-        <td class="rgt">${fmt(colGiaBl[idx])}</td>
-        <td class="rgt"><b>${fmt(colGtBl[idx])}</b></td>
-        <td class="rgt">${fmt(colGtVon[idx])}</td>
+        <td style="text-align:center">${esc(dictDvt[colDvt[idx]] || '–')}</td>
     </tr>`).join('');
 
     $('tk-table-wrap').innerHTML = `
@@ -570,16 +561,14 @@ function renderTable() {
                     <th class="num">#</th>
                     <th>Tỉnh</th>
                     <th>Huyện</th>
-                    <th>Mã điểm</th>
                     <th>Điểm bán</th>
                     <th>NCC</th>
-                    <th>Mã SP</th>
+                    <th class="rgt">Giá bán lẻ (+VAT)</th>
+                    <th class="rgt">Giá trị tồn kho theo giá vốn</th>
+                    <th>Mã SP NCC</th>
                     <th>Sản phẩm</th>
+                    <th class="rgt">Số lượng</th>
                     <th style="text-align:center">ĐVT</th>
-                    <th class="rgt">SL</th>
-                    <th class="rgt">Giá bán lẻ</th>
-                    <th class="rgt">GT tồn (BL)</th>
-                    <th class="rgt">GT tồn (Vốn)</th>
                 </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -598,26 +587,21 @@ function exportExcel() {
         const s = (v === undefined || v === null) ? '' : String(v);
         return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
-    const header = ['Tỉnh','Huyện','Mã điểm','Điểm bán','NCC','Ngành hàng','Mã SP NCC','Sản phẩm','ĐVT','Số lượng','Giá bán lẻ (+VAT)','GT tồn (Giá bán lẻ)','Giá vốn (+VAT)','GT tồn (Giá vốn)','Kho'];
+    const header = ['Tỉnh','Huyện','Điểm bán','NCC','Giá bán lẻ (+VAT)','Giá trị tồn kho theo giá vốn','Mã SP NCC','Sản phẩm','Số lượng','ĐVT'];
     const chunks = ['\uFEFF' + header.map(csvEsc).join(',') + '\r\n'];
     for (let k = 0; k < filteredIdx.length; k++) {
         const i = filteredIdx[k];
         chunks.push([
             dictTinh[colTinh[i]],
             dictHuyen[colHuyen[i]],
-            colMaDiem[i],
             dictDiem[colDiem[i]],
             dictNcc[colNcc[i]],
-            dictNganh[colNganh[i]],
+            colGiaBl[i],
+            colGtVon[i],
             colMaSp[i],
             colTenSp[i],
-            dictDvt[colDvt[i]],
             colSl[i],
-            colGiaBl[i],
-            colGtBl[i],
-            colGiaVon[i],
-            colGtVon[i],
-            colKho[i]
+            dictDvt[colDvt[i]]
         ].map(csvEsc).join(',') + '\r\n');
     }
     const blob = new Blob(chunks, { type: 'text/csv;charset=utf-8;' });
