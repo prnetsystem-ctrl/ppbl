@@ -180,6 +180,7 @@ function parseNum(str) {
     if (!str) return 0;
     let s = str.trim();
     if (!s || s === '-' || s === '#N/A' || s === '#VALUE!' || s === '#REF!') return 0;
+    s = s.replace(/[^\d.,-]/g, '');
     if (s.includes(',') && s.includes('.')) {
         if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
         else s = s.replace(/,/g, '');
@@ -187,8 +188,13 @@ function parseNum(str) {
         const parts = s.split(',');
         if (parts.length === 2 && parts[1].length <= 2) s = s.replace(',', '.');
         else s = s.replace(/,/g, '');
+    } else if (s.includes('.')) {
+        const parts = s.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+            s = s.replace(/\./g, '');
+        }
     }
-    const v = parseFloat(s.replace(/[^\d.-]/g, ''));
+    const v = parseFloat(s);
     return isFinite(v) ? v : 0;
 }
 
@@ -219,7 +225,7 @@ function intern(val, arr, map) {
 
 let ROW_COUNT = 0;
 let colTinh, colHuyen, colDiem, colNcc, colDvt;
-let colMaSp = [], colTenSp = [];
+let colMaSp = [], colTenSp = [], colGiaVonRaw = [], colGtVonRaw = [];
 let colGiaVon, colGtVon, colSl;
 
 let filteredIdx = [];
@@ -332,9 +338,13 @@ async function loadData() {
 
             colMaSp.push(cleanText(c[iMaSp]));
             colTenSp.push(tenSp);
+            const rawGiaVon = (c[iGiaVon] || '').trim();
+            const rawGtVon  = (c[iGtVon] || '').trim();
+            colGiaVonRaw.push(rawGiaVon);
+            colGtVonRaw.push(rawGtVon);
 
-            colGiaVon[n] = parseNum(c[iGiaVon]);
-            colGtVon[n]  = parseNum(c[iGtVon]);
+            colGiaVon[n] = parseNum(rawGiaVon);
+            colGtVon[n]  = parseNum(rawGtVon);
             colSl[n]    = parseNum(c[iSl]);
             n++;
         }
@@ -586,8 +596,8 @@ function renderTable() {
         <td>${esc(dictHuyen[colHuyen[idx]] || '–')}</td>
         <td><b>${esc(dictDiem[colDiem[idx]])}</b></td>
         <td>${esc(dictNcc[colNcc[idx]])}</td>
-        <td class="rgt">${fmt(colGiaVon[idx])}</td>
-        <td class="rgt"><b>${fmt(colGtVon[idx])}</b></td>
+        <td class="rgt">${esc(colGiaVonRaw[idx] || '–')}</td>
+        <td class="rgt"><b>${esc(colGtVonRaw[idx] || '–')}</b></td>
         <td style="white-space:nowrap">${esc(colMaSp[idx] || '–')}</td>
         <td>${esc(colTenSp[idx] || '–')}</td>
         <td class="rgt"><b>${fmt(colSl[idx])}</b></td>
@@ -636,8 +646,8 @@ function exportExcel() {
             dictHuyen[colHuyen[i]],
             dictDiem[colDiem[i]],
             dictNcc[colNcc[i]],
-            colGiaVon[i],
-            colGtVon[i],
+            colGiaVonRaw[i],
+            colGtVonRaw[i],
             colMaSp[i],
             colTenSp[i],
             colSl[i],
