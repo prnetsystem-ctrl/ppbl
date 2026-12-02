@@ -3,381 +3,396 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Báo cáo Tồn kho Dịch vụ Phân phối Bán lẻ - Bưu điện Việt Nam</title>
+<title>Báo cáo Tồn kho Dịch vụ Phân phối Bán lẻ trên mạng lưới Bưu điện</title>
 <style>
-:root{--bg:#f4f5f7;--cd:#fff;--tx:#1b2430;--mu:#6b7686;--bd:#e2e6ec;--ac:#1f5fbf;--g:#2e9e5b;--a:#e0a12b;--r:#d64545;--pu:#8e44ad;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f4f5f7;--cd:#fff;--tx:#1b2430;--mu:#6b7686;--bd:#e2e6ec;--ac:#1f5fbf;--g:#2e9e5b;--a:#e0a12b;--r:#d64545;--pu:#8e44ad}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--cd:#1b222b;--tx:#e8ecf1;--mu:#93a0b1;--bd:#2b3441;--ac:#5b9bff;--g:#43b978;--a:#e8b34a;--r:#ef6a6a;--pu:#b372cc}}
-:root[data-theme="dark"]{--bg:#12161c;--cd:#1b222b;--tx:#e8ecf1;--mu:#93a0b1;--bd:#2b3441;--ac:#5b9bff;--g:#43b978;--a:#e8b34a;--r:#ef6a6a;--pu:#b372cc}
 *{box-sizing:border-box}
-body{margin:0 auto;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px;max-width:1400px}
-h1{font-size:19px;margin:0;display:flex;align-items:center;gap:10px}
-.sub,.lg{color:var(--mu);font-size:12px}
-.sub{margin:2px 0 12px}
-.bar{display:flex;flex-wrap:wrap;gap:8px 10px;background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-bottom:10px;align-items:center}
-.bar label{font-size:12px;color:var(--mu);display:flex;gap:6px;align-items:center;white-space:nowrap}
-select,input[type="search"]{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 8px;font:inherit;outline:none}
+body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 14px}
+h1{font-size:18px;margin:0 0 2px;font-weight:700;color:var(--tx)}
+.sub{color:var(--mu);font-size:12px;margin:0 0 10px}
+.bar{
+    display:flex;flex-wrap:nowrap;gap:8px;align-items:center;
+    background:var(--cd);border:1px solid var(--bd);border-radius:10px;
+    padding:8px 10px;margin-bottom:10px;overflow-x:auto;
+}
+.bar label{
+    font-size:12px;color:var(--mu);display:inline-flex;gap:5px;
+    align-items:center;white-space:nowrap;flex-shrink:0;
+}
+.bar label.grow{flex:1 1 180px;min-width:160px}
+.bar label.grow input{width:100%}
+select,input[type="search"]{
+    background:var(--bg);color:var(--tx);border:1px solid var(--bd);
+    border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px;outline:none;
+}
+select{max-width:140px}
 select:focus,input[type="search"]:focus{border-color:var(--ac)}
-.btn{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn{
+    background:var(--cd);color:var(--tx);border:1px solid var(--bd);
+    border-radius:6px;padding:5px 10px;font:inherit;font-size:12.5px;
+    font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
 .btn:hover{border-color:var(--ac)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-pri{background:var(--ac);color:#fff;border-color:var(--ac)}
-.btn-pri:hover{opacity:.92}
-.btn-ok{background:var(--g);color:#fff;border-color:var(--g)}
-.btn-ok:hover{opacity:.92}
-
-.stitle{
-    background:rgba(243,156,18,0.08);
-    border:1px solid rgba(243,156,18,0.25);
-    border-left:4px solid #f39c12;
-    padding:6px 14px;border-radius:8px;
-    display:inline-flex;align-items:center;gap:6px;
-    margin-bottom:10px;font-size:13.5px;flex-wrap:wrap
-}
-
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-bottom:10px}
-.k{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:11px 12px}
-.k span{font-size:12.5px;color:var(--mu);display:block;margin-bottom:2px}
-.k b{display:block;font-size:18px;line-height:1.25}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;margin-bottom:10px}
-.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:14px;min-width:0}
-.t-h3{text-transform:uppercase;color:var(--tx);font-size:13px;margin:0 0 10px;font-weight:700}
-
+.btn-excel{background:var(--g);color:#fff;border-color:var(--g)}
+.btn-excel:hover{opacity:.92;border-color:var(--g)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px}
+.k{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.k span{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}
+.k b{display:block;font-size:18px;color:var(--tx)}
+.k small{font-size:11.5px;color:var(--mu);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-bottom:10px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;min-width:0}
+.t-h3{text-transform:uppercase;color:var(--tx);font-size:12.5px;margin:0 0 10px;font-weight:700}
+.lg{color:var(--mu);font-size:12px}
 .chart-scroll{max-height:270px;overflow-y:auto;padding-right:4px}
-.row{display:grid;grid-template-columns:135px 1fr 90px;gap:6px;align-items:center;margin:2px 0;padding:3px 5px;font-size:12px;border-radius:5px;cursor:pointer}
+.row{display:grid;grid-template-columns:155px 1fr 88px;gap:6px;align-items:center;margin:2px 0;padding:3px 4px;border-radius:4px;font-size:12px;cursor:pointer}
 .row:hover{background:var(--bg)}
 .row.sel{background:rgba(31,95,191,0.12);outline:1px solid var(--ac)}
 .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.v{text-align:right;color:var(--tx);font-weight:600;white-space:nowrap}
-.t{position:relative;height:11px;background:var(--bg);border-radius:3px;overflow:hidden}
+.t{position:relative;height:10px;background:var(--bg);border-radius:3px;overflow:hidden}
 .t i{display:block;height:100%;border-radius:3px}
-
+.v{text-align:right;font-weight:600;white-space:nowrap}
 .sc{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:middle}
-th{background:var(--bg);position:sticky;top:0;z-index:1;white-space:nowrap;user-select:none}
-th.sort{cursor:pointer}
-th.sort:hover{color:var(--ac)}
-th.num,td.num{text-align:center;width:40px}
+th,td{padding:6px 7px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:600;white-space:nowrap;position:sticky;top:0}
 th.rgt,td.rgt{text-align:right;white-space:nowrap}
+th.num,td.num{text-align:center;width:40px}
 tbody tr:hover{background:var(--bg)}
 .badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:rgba(31,95,191,0.1);color:var(--ac);font-weight:600;white-space:nowrap}
-.badge-ch{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:rgba(46,158,91,0.12);color:var(--g);font-weight:600;white-space:nowrap}
-.hl{background:rgba(224,161,43,0.32);border-radius:2px;padding:0 1px}
-.sum-row{background:var(--bg);font-weight:700}
-
-#loading{
-    position:fixed;inset:0;background:var(--bg);z-index:9999;
-    display:flex;flex-direction:column;justify-content:center;align-items:center;
-    gap:10px;font-size:15px;color:var(--tx);text-align:center;padding:20px
+.stitle{
+    background:rgba(243,156,18,0.08);border:1px solid rgba(243,156,18,0.25);
+    border-left:4px solid #f39c12;padding:5px 12px;border-radius:8px;
+    display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-size:13px;
 }
-.spinner{
-    width:32px;height:32px;border:3px solid var(--bd);border-top-color:var(--ac);
-    border-radius:50%;animation:spin .8s linear infinite
+#tk-loading{
+    background:var(--cd);border:1px solid var(--bd);border-radius:10px;
+    padding:28px 16px;text-align:center;color:var(--mu);margin-bottom:10px;
 }
-@keyframes spin{to{transform:rotate(360deg)}}
+.err-box{color:var(--r);font-weight:600}
 </style>
 </head>
 <body>
 
-<div id="loading">
-    <div class="spinner"></div>
-    <div id="loading-msg">Đang tải dữ liệu tồn kho từ Google Trang tính...</div>
-</div>
-
 <h1>Báo cáo Tồn kho Dịch vụ Phân phối Bán lẻ trên mạng lưới Bưu điện</h1>
-<div class="sub" id="page-sub">Dữ liệu đồng bộ tự động từ Google Trang tính · Được thiết kế bởi ThanhDD - Phòng TCBL</div>
+<div class="sub" id="tk-sub">Đang đồng bộ dữ liệu tồn kho tự động... · ThanhDD - Phòng TCBL</div>
 
-<!-- THANH LỌC & TÌM KIẾM -->
-<div class="bar">
-    <label style="flex:1;min-width:210px">Tìm nhanh
-        <input type="search" id="f-q" placeholder="Tìm Tỉnh, Huyện, Điểm bán, NCC, Mã SP, Sản phẩm..." style="width:100%" oninput="onFilterChange()">
+<!-- THANH BỘ LỌC TRÊN 1 HÀNG (ĐÃ BỎ KÊNH BÁN) -->
+<div class="bar" id="tk-bar">
+    <label class="grow">Tìm nhanh
+        <input type="search" id="f-q" placeholder="Tìm Tỉnh, Huyện, Điểm bán, NCC, Mã SP, Sản phẩm..." oninput="onSearchInput()">
     </label>
     <label>Tỉnh
-        <select id="f-tinh" style="max-width:150px" onchange="onTinhChange()"><option value="">Tất cả Tỉnh</option></select>
+        <select id="f-tinh" onchange="onTinhChange()"><option value="">Tất cả Tỉnh</option></select>
     </label>
     <label>Huyện
-        <select id="f-huyen" style="max-width:150px" onchange="onHuyenChange()"><option value="">Tất cả Huyện</option></select>
+        <select id="f-huyen" onchange="onHuyenChange()"><option value="">Tất cả Huyện</option></select>
     </label>
     <label>Điểm bán
-        <select id="f-diem" style="max-width:170px" onchange="onFilterChange()"><option value="">Tất cả Điểm bán</option></select>
+        <select id="f-diem" onchange="onFilterChange()"><option value="">Tất cả Điểm bán</option></select>
     </label>
     <label>NCC
-        <select id="f-ncc" style="max-width:160px" onchange="onFilterChange()"><option value="">Tất cả NCC</option></select>
+        <select id="f-ncc" onchange="onFilterChange()"><option value="">Tất cả NCC</option></select>
     </label>
-    <label>Kênh bán
-        <select id="f-kenh" style="max-width:130px" onchange="onFilterChange()"><option value="">Tất cả Kênh</option></select>
-    </label>
-    <button class="btn" onclick="resetFilters()">↺ Xóa lọc</button>
-    <button class="btn btn-ok" onclick="exportCSV()">⬇ Xuất Excel</button>
+    <button type="button" class="btn" onclick="resetFilters()">↺ Xóa lọc</button>
+    <button type="button" class="btn btn-excel" id="btn-export" onclick="exportExcel()" disabled>⬇ Xuất Excel</button>
 </div>
 
-<div id="view-title"></div>
+<div id="tk-loading">Đang tải dữ liệu tồn kho từ Google Sheets...</div>
 
-<!-- KPI CARDS -->
-<div class="kp" id="kpi-box"></div>
+<div id="tk-main" style="display:none">
+    <div id="tk-title"></div>
+    <div class="kp" id="tk-kpi"></div>
 
-<!-- BIỂU ĐỒ TỔNG HỢP -->
-<div class="grid">
-    <div class="c">
-        <div class="t-h3">Giá trị tồn kho (giá vốn) theo Tỉnh <span class="lg" style="font-weight:400;text-transform:none">(bấm để lọc)</span></div>
-        <div class="chart-scroll" id="chart-tinh"></div>
-    </div>
-    <div class="c">
-        <div class="t-h3">Giá trị tồn kho (giá vốn) theo NCC <span class="lg" style="font-weight:400;text-transform:none">(bấm để lọc)</span></div>
-        <div class="chart-scroll" id="chart-ncc"></div>
-    </div>
-    <div class="c">
-        <div class="t-h3">Giá trị tồn kho (giá vốn) theo Kênh bán <span class="lg" style="font-weight:400;text-transform:none">(bấm để lọc)</span></div>
-        <div class="chart-scroll" id="chart-kenh"></div>
-    </div>
-</div>
-
-<!-- BẢNG CHI TIẾT -->
-<div class="c">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-        <div class="t-h3" style="margin:0">CHI TIẾT TỒN KHO THEO ĐIỂM BÁN &amp; SẢN PHẨM</div>
-        <div style="display:flex;align-items:center;gap:10px">
-            <span class="lg" id="count-info"></span>
-            <label class="lg" style="display:inline-flex;align-items:center;gap:4px">Hiển thị
-                <select id="page-size" onchange="curPage=0;renderTable()">
-                    <option value="50" selected>50 dòng</option>
-                    <option value="100">100 dòng</option>
-                    <option value="200">200 dòng</option>
-                </select>
-            </label>
+    <div class="grid">
+        <div class="c">
+            <div class="t-h3">GIÁ TRỊ TỒN KHO THEO TỈNH / BĐT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="chart-scroll" id="tk-chart-tinh"></div>
+        </div>
+        <div class="c">
+            <div class="t-h3">TOP 20 NHÀ CUNG CẤP (NCC) TỒN KHO CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="chart-scroll" id="tk-chart-ncc"></div>
         </div>
     </div>
-    <div class="sc" id="table-wrap"></div>
+
+    <div class="c">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <div class="t-h3" style="margin:0">CHI TIẾT TỒN KHO ĐIỂM BÁN</div>
+            <span class="lg" id="tk-count-info"></span>
+        </div>
+        <div class="sc" id="tk-table-wrap"></div>
+    </div>
 </div>
 
 <script>
 // ==============================================
-// CẤU HÌNH NGUỒN DỮ LIỆU GOOGLE SHEET (gid=126281790)
+// NGUỒN DỮ LIỆU TỒN KHO MỚI (gid=361502406)
 // ==============================================
-const TONKHO_TSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSc_m01LS1u60r1q9GwcEKSrOulyo7ho4bBAytgTYkyaJGJ3M2tZr1GDVm1OZAz7o7kRcO2zkkidQmB/pub?gid=126281790&single=true&output=tsv";
-
-let RAW_DATA = [];
-let FILTERED = [];
-let curPage = 0;
-let sortField = 'giaVon';
-let sortDir = -1; // -1: giảm dần, 1: tăng dần
+const SHEET_ID = "1DY1LnfmEkhiG4viJVI6JdOvyZHmCRysCpCSzifJDGTs";
+const SHEET_GID = "361502406";
+const URL_TSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=tsv&gid=${SHEET_GID}`;
+const URL_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`;
 
 const $ = id => document.getElementById(id);
-const fmtNum = n => Math.round(n || 0).toLocaleString('vi-VN');
-const fmtQty = n => {
-    const v = Number(n || 0);
-    return Number.isInteger(v) ? v.toLocaleString('vi-VN') : v.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
-};
-const fmtShort = n => {
-    const abs = Math.abs(n || 0);
-    if (abs >= 1e9) return (n / 1e9).toFixed(2).replace('.', ',') + ' tỷ';
-    if (abs >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' tr';
-    return fmtNum(n);
-};
-const escHtml = s => (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const fmtTr = n => (n / 1e6).toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const esc = s => (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const stripVN = s => (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 
-function parseSmartNumber(str) {
-    if (str === undefined || str === null) return 0;
-    let s = str.toString().trim();
-    if (!s || s === '-' || s === '–') return 0;
-    s = s.replace(/[^\d.,-]/g, '');
-    if (!s) return 0;
-
-    const hasDot = s.includes('.');
-    const hasComma = s.includes(',');
-
-    if (hasDot && hasComma) {
-        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-            // Định dạng VN: 1.234.567,89
-            s = s.replace(/\./g, '').replace(',', '.');
-        } else {
-            // Định dạng US: 1,234,567.89
-            s = s.replace(/,/g, '');
-        }
-    } else if (hasDot) {
-        const parts = s.split('.');
-        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
-            s = s.replace(/\./g, '');
-        }
-    } else if (hasComma) {
+function parseNum(str) {
+    if (!str) return 0;
+    let s = str.trim();
+    if (!s || s === '-' || s === '#N/A' || s === '#VALUE!' || s === '#REF!') return 0;
+    if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+    } else if (s.includes(',')) {
         const parts = s.split(',');
-        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
-            s = s.replace(/,/g, '');
+        if (parts.length === 2 && parts[1].length <= 2) s = s.replace(',', '.');
+        else s = s.replace(/,/g, '');
+    }
+    const v = parseFloat(s.replace(/[^\d.-]/g, ''));
+    return isFinite(v) ? v : 0;
+}
+
+// Lưu trữ tối ưu bộ nhớ cho 250.000+ dòng bằng String Interning
+const dictTinh = [], mapTinh = new Map();
+const dictHuyen = [], mapHuyen = new Map();
+const dictDiem = [], mapDiem = new Map();
+const dictNcc = [], mapNcc = new Map();
+const dictNganh = [], mapNganh = new Map();
+const dictDvt = [], mapDvt = new Map();
+
+function intern(val, arr, map) {
+    const k = val || '';
+    let id = map.get(k);
+    if (id === undefined) {
+        id = arr.length;
+        arr.push(k);
+        map.set(k, id);
+    }
+    return id;
+}
+
+let ROW_COUNT = 0;
+let colTinh, colHuyen, colDiem, colNcc, colNganh, colDvt;
+let colMaDiem = [], colMaSp = [], colTenSp = [], colKho = [];
+let colGiaBl, colGtBl, colGiaVon, colGtVon, colSl;
+
+let filteredIdx = [];
+let currentPage = 0;
+let searchTimer = null;
+
+function parseCSVLine(line) {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+        } else if (ch === ',' && !inQ) {
+            out.push(cur); cur = '';
         } else {
-            s = s.replace(',', '.');
+            cur += ch;
         }
     }
-    const val = parseFloat(s);
-    return isFinite(val) ? val : 0;
+    out.push(cur);
+    return out;
 }
 
-function parseDelimitedText(text) {
-    const rows = [];
-    let row = [], inQuotes = false, val = "";
-    let delimiter = '\t';
-    if (text.indexOf('\t') === -1) delimiter = text.indexOf(';') !== -1 ? ';' : ',';
-    for (let i = 0; i < text.length; i++) {
-        const c = text[i];
-        if (c === '"') inQuotes = !inQuotes;
-        else if (c === delimiter && !inQuotes) { row.push(val.trim()); val = ""; }
-        else if (c === '\n' && !inQuotes) { row.push(val.trim()); if (row.join('') !== '') rows.push(row); row = []; val = ""; }
-        else if (c !== '\r') val += c;
+async function fetchTextWithFallback() {
+    const ts = Date.now();
+    try {
+        const res = await fetch(URL_TSV + "&_t=" + ts);
+        if (res.ok) {
+            const txt = await res.text();
+            if (txt && !txt.trim().startsWith('<!DOCTYPE') && !txt.trim().startsWith('<html')) {
+                return { text: txt, isTsv: true };
+            }
+        }
+    } catch (e) {}
+
+    const res2 = await fetch(URL_CSV + "&_t=" + ts);
+    if (!res2.ok) throw new Error("HTTP " + res2.status);
+    const txt2 = await res2.text();
+    if (!txt2 || txt2.trim().startsWith('<!DOCTYPE') || txt2.trim().startsWith('<html')) {
+        throw new Error("NO_ACCESS");
     }
-    if (val) row.push(val.trim());
-    if (row.length > 0 && row.join('') !== '') rows.push(row);
-    return rows;
+    return { text: txt2, isTsv: false };
 }
 
-// ==============================================
-// TẢI DỮ LIỆU TỪ GOOGLE SHEET
-// ==============================================
+function cleanText(s) {
+    if (!s) return '';
+    const t = s.trim();
+    return (t === '#N/A' || t === '#REF!' || t === '#VALUE!') ? '' : t;
+}
+
 async function loadData() {
     try {
-        const res = await fetch(TONKHO_TSV_URL + "&_t=" + Date.now());
-        const text = await res.text();
-        if (text.trim().startsWith("<!DOCTYPE html>")) {
-            $('loading').innerHTML = `<b style="color:var(--r)">LỖI KẾT NỐI GOOGLE SHEET</b><div class="lg">Không thể đọc tab gid=126281790. Hãy kiểm tra mục Tệp → Chia sẻ → Xuất bản lên web đã chọn "Toàn bộ tài liệu" hoặc tab này chưa.</div>`;
-            return;
-        }
+        const { text, isTsv } = await fetchTextWithFallback();
+        const lines = text.split(/\r?\n/);
+        if (lines.length < 2) throw new Error("EMPTY");
 
-        const rows = parseDelimitedText(text);
-        if (rows.length < 2) {
-            $('loading').innerHTML = `<b>Chưa có dữ liệu tồn kho trong sheet.</b>`;
-            return;
-        }
-
-        // Tìm dòng tiêu đề
-        let headerIdx = 0;
-        for (let i = 0; i < Math.min(rows.length, 6); i++) {
-            const joined = stripVN(rows[i].join(' '));
-            if (joined.includes('tinh') && (joined.includes('san pham') || joined.includes('diem ban') || joined.includes('ncc') || joined.includes('so luong'))) {
-                headerIdx = i;
-                break;
-            }
-        }
-
-        const normH = rows[headerIdx].map(h => stripVN(h));
-        const findCol = (exactList, containsList, exclude = []) => {
-            for (const kw of exactList) {
-                const idx = normH.findIndex((h, i) => !exclude.includes(i) && h === kw);
+        const headerCols = (isTsv ? lines[0].split('\t') : parseCSVLine(lines[0])).map(h => stripVN(h));
+        const findCol = (kws, fallback) => {
+            for (const kw of kws) {
+                const idx = headerCols.findIndex(h => h.includes(kw));
                 if (idx >= 0) return idx;
             }
-            for (const kw of containsList) {
-                const idx = normH.findIndex((h, i) => !exclude.includes(i) && h.includes(kw));
-                if (idx >= 0) return idx;
-            }
-            return -1;
+            return fallback;
         };
 
-        const cTinh = findCol(['tinh', 'bdt/tp', 'tinh/tp'], ['tinh', 'bdt']);
-        const cHuyen = findCol(['huyen', 'quan/huyen', 'bdh'], ['huyen', 'quan'], [cTinh]);
-        const cDiem = findCol(['diem ban', 'ten diem ban', 'buu cuc'], ['diem ban', 'buu cuc', 'diem'], [cTinh, cHuyen]);
-        const cNcc = findCol(['ncc', 'nha cung cap'], ['ncc', 'nha cung cap'], [cTinh, cHuyen, cDiem]);
-        const cKenh = findCol(['kenh ban', 'kenh'], ['kenh ban', 'kenh'], [cTinh, cHuyen, cDiem, cNcc]);
-        const cGiaBL = findCol(['gia ban le (+vat)', 'gia ban le'], ['gia ban le', 'ban le (+vat)', '+vat'], [cTinh, cHuyen, cDiem, cNcc, cKenh]);
-        const cGiaVon = findCol(['gia tri ton kho theo gia von', 'gia tri ton kho'], ['gia tri ton kho', 'gia von', 'ton kho theo gia von'], [cTinh, cHuyen, cDiem, cNcc, cKenh, cGiaBL]);
-        const cMaSp = findCol(['ma sp ncc', 'ma san pham ncc', 'ma sp'], ['ma sp ncc', 'ma sp', 'sku', 'ma hang'], [cTinh, cHuyen, cDiem, cNcc, cKenh, cGiaBL, cGiaVon]);
-        const cSanPham = findCol(['san pham', 'ten san pham', 'ten hang'], ['san pham', 'ten hang'], [cTinh, cHuyen, cDiem, cNcc, cKenh, cGiaBL, cGiaVon, cMaSp]);
-        const cSoLuong = findCol(['so luong', 'sl ton', 'so luong ton'], ['so luong', 'sl ton'], [cTinh, cHuyen, cDiem, cNcc, cKenh, cGiaBL, cGiaVon, cMaSp, cSanPham]);
+        const iTinh   = findCol(['tinh'], 1);
+        const iHuyen  = findCol(['huyen', 'bdx', 'buu dien xa'], 2);
+        const iMaDiem = findCol(['ma diem'], 3);
+        const iDiem   = findCol(['diem ban'], 4);
+        const iNcc    = findCol(['ncc', 'nha cung cap'], 5);
+        const iNganh  = findCol(['nganh hang'], 8);
+        const iGiaBl  = findCol(['gia ban le'], 9);
+        const iGtBl   = findCol(['gia tri ton kho theo gia ban le', 'ton kho theo gia ban le'], 10);
+        const iGiaVon = findCol(['gia von'], 11);
+        const iGtVon  = findCol(['gia tri ton kho theo gia von', 'ton kho theo gia von'], 12);
+        const iMaSp   = findCol(['ma sp'], 13);
+        const iTenSp  = findCol(['san pham'], 14);
+        const iSl     = findCol(['so luong'], 15);
+        const iDvt    = findCol(['dvt', 'don vi tinh'], 16);
+        const iKho    = findCol(['kho'], 17);
 
-        RAW_DATA = [];
-        for (let i = headerIdx + 1; i < rows.length; i++) {
-            const r = rows[i];
-            const tinh = (cTinh >= 0 && r[cTinh]) ? r[cTinh].trim() : '';
-            const huyen = (cHuyen >= 0 && r[cHuyen]) ? r[cHuyen].trim() : '';
-            const diem = (cDiem >= 0 && r[cDiem]) ? r[cDiem].trim() : '';
-            const ncc = (cNcc >= 0 && r[cNcc]) ? r[cNcc].trim() : '';
-            const kenh = (cKenh >= 0 && r[cKenh]) ? r[cKenh].trim() : '';
-            const maSp = (cMaSp >= 0 && r[cMaSp]) ? r[cMaSp].trim() : '';
-            const sanPham = (cSanPham >= 0 && r[cSanPham]) ? r[cSanPham].trim() : '';
+        const maxN = lines.length - 1;
+        colTinh  = new Uint16Array(maxN);
+        colHuyen = new Uint32Array(maxN);
+        colDiem  = new Uint32Array(maxN);
+        colNcc   = new Uint16Array(maxN);
+        colNganh = new Uint16Array(maxN);
+        colDvt   = new Uint16Array(maxN);
+        colGiaBl = new Float64Array(maxN);
+        colGtBl  = new Float64Array(maxN);
+        colGiaVon= new Float64Array(maxN);
+        colGtVon = new Float64Array(maxN);
+        colSl    = new Float64Array(maxN);
 
-            if (!tinh && !diem && !sanPham && !maSp) continue;
-            const chk = stripVN(tinh + ' ' + huyen + ' ' + diem);
-            if (chk === 'tong' || chk === 'tong cong' || chk.startsWith('tong cong ')) continue;
+        let n = 0;
+        for (let i = 1; i < lines.length; i++) {
+            const raw = lines[i];
+            if (!raw) continue;
+            const c = isTsv ? raw.split('\t') : parseCSVLine(raw);
+            if (c.length < 5) continue;
 
-            const giaBL = cGiaBL >= 0 ? parseSmartNumber(r[cGiaBL]) : 0;
-            const giaVon = cGiaVon >= 0 ? parseSmartNumber(r[cGiaVon]) : 0;
-            const soLuong = cSoLuong >= 0 ? parseSmartNumber(r[cSoLuong]) : 0;
+            const tinh = cleanText(c[iTinh]);
+            const diem = cleanText(c[iDiem]);
+            const tenSp = cleanText(c[iTenSp]);
+            if (!tinh && !diem && !tenSp) continue;
 
-            RAW_DATA.push({
-                tinh: tinh || 'Chưa rõ',
-                huyen: huyen || '–',
-                diem: diem || '–',
-                ncc: ncc || 'Chưa rõ',
-                kenh: kenh || 'Chưa rõ',
-                giaBL,
-                giaVon,
-                maSp: maSp || '–',
-                sanPham: sanPham || '–',
-                soLuong,
-                searchBlob: stripVN([tinh, huyen, diem, ncc, kenh, maSp, sanPham].join(' '))
-            });
+            colTinh[n]  = intern(tinh || 'Chưa rõ', dictTinh, mapTinh);
+            colHuyen[n] = intern(cleanText(c[iHuyen]), dictHuyen, mapHuyen);
+            colDiem[n]  = intern(diem || 'Chưa rõ', dictDiem, mapDiem);
+            colNcc[n]   = intern(cleanText(c[iNcc]) || 'Chưa rõ NCC', dictNcc, mapNcc);
+            colNganh[n] = intern(cleanText(c[iNganh]), dictNganh, mapNganh);
+            colDvt[n]   = intern(cleanText(c[iDvt]), dictDvt, mapDvt);
+
+            colMaDiem.push(cleanText(c[iMaDiem]));
+            colMaSp.push(cleanText(c[iMaSp]));
+            colTenSp.push(tenSp);
+            colKho.push(cleanText(c[iKho]));
+
+            colGiaBl[n]  = parseNum(c[iGiaBl]);
+            colGtBl[n]   = parseNum(c[iGtBl]);
+            colGiaVon[n] = parseNum(c[iGiaVon]);
+            colGtVon[n]  = parseNum(c[iGtVon]);
+            colSl[n]     = parseNum(c[iSl]);
+            n++;
         }
 
+        ROW_COUNT = n;
         const now = new Date();
-        $('page-sub').innerText = `Dữ liệu tồn kho đồng bộ tự động (${RAW_DATA.length.toLocaleString('vi-VN')} dòng · cập nhật lúc ${now.toLocaleTimeString('vi-VN')} ngày ${now.toLocaleDateString('vi-VN')}) · ThanhDD - Phòng TCBL`;
-        $('loading').style.display = 'none';
+        const timeStr = now.toLocaleTimeString('vi-VN') + ' ngày ' + now.toLocaleDateString('vi-VN');
+        $('tk-sub').innerText = `Dữ liệu tồn kho đồng bộ tự động (${fmt(ROW_COUNT)} dòng · cập nhật lúc ${timeStr}) · ThanhDD - Phòng TCBL`;
 
         populateDropdowns();
-        renderAll();
+        $('tk-loading').style.display = 'none';
+        $('tk-main').style.display = 'block';
+        $('btn-export').disabled = false;
+        applyFilters();
     } catch (err) {
         console.error(err);
-        $('loading').innerHTML = `<b style="color:var(--r)">LỖI TẢI DỮ LIỆU</b><div class="lg">Không thể kết nối đến Google Trang tính. Vui lòng thử tải lại trang (F5).</div>`;
+        $('tk-loading').innerHTML = `
+            <div class="err-box">Không thể tải dữ liệu Tồn kho từ Google Sheets!</div>
+            <div class="lg" style="margin-top:6px">
+                Vui lòng kiểm tra quyền chia sẻ của file Google Trang tính (đặt chế độ <b>Bất kỳ ai có đường liên kết đều có thể xem</b> hoặc <b>Xuất bản lên web</b> cho tab <code>gid=${SHEET_GID}</code>), sau đó tải lại trang.
+            </div>
+        `;
     }
 }
 
-// ==============================================
-// BỘ LỌC LIÊN ĐỘNG
-// ==============================================
-function fillSelect(el, list, defaultLabel) {
-    const cur = el.value;
-    el.innerHTML = `<option value="">${defaultLabel}</option>`;
-    list.forEach(v => el.add(new Option(v, v)));
-    if (list.includes(cur)) el.value = cur;
+function fillSelect(el, items, defaultLabel, keepVal) {
+    const sorted = [...items].filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi'));
+    el.innerHTML = `<option value="">${defaultLabel}</option>` + sorted.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    if (keepVal && sorted.includes(keepVal)) el.value = keepVal;
 }
 
 function populateDropdowns() {
-    const tinhs = [...new Set(RAW_DATA.map(d => d.tinh))].sort((a,b) => a.localeCompare(b, 'vi'));
-    const nccs = [...new Set(RAW_DATA.map(d => d.ncc))].sort((a,b) => a.localeCompare(b, 'vi'));
-    const kenhs = [...new Set(RAW_DATA.map(d => d.kenh))].sort((a,b) => a.localeCompare(b, 'vi'));
-    fillSelect($('f-tinh'), tinhs, 'Tất cả Tỉnh');
-    fillSelect($('f-ncc'), nccs, 'Tất cả NCC');
-    fillSelect($('f-kenh'), kenhs, 'Tất cả Kênh');
+    fillSelect($('f-tinh'), dictTinh, 'Tất cả Tỉnh', '');
+    fillSelect($('f-ncc'), dictNcc, 'Tất cả NCC', '');
     updateHuyenOptions();
     updateDiemOptions();
 }
 
 function updateHuyenOptions() {
     const fTinh = $('f-tinh').value;
-    const list = [...new Set(RAW_DATA.filter(d => !fTinh || d.tinh === fTinh).map(d => d.huyen).filter(x => x && x !== '–'))].sort((a,b) => a.localeCompare(b, 'vi'));
-    fillSelect($('f-huyen'), list, 'Tất cả Huyện');
+    const tId = fTinh ? mapTinh.get(fTinh) : -1;
+    const cur = $('f-huyen').value;
+    const set = new Set();
+    for (let i = 0; i < ROW_COUNT; i++) {
+        if (tId >= 0 && colTinh[i] !== tId) continue;
+        const h = dictHuyen[colHuyen[i]];
+        if (h) set.add(h);
+    }
+    fillSelect($('f-huyen'), set, 'Tất cả Huyện', cur);
 }
 
 function updateDiemOptions() {
     const fTinh = $('f-tinh').value;
     const fHuyen = $('f-huyen').value;
-    const list = [...new Set(RAW_DATA.filter(d => (!fTinh || d.tinh === fTinh) && (!fHuyen || d.huyen === fHuyen)).map(d => d.diem).filter(x => x && x !== '–'))].sort((a,b) => a.localeCompare(b, 'vi'));
-    fillSelect($('f-diem'), list, 'Tất cả Điểm bán');
+    const tId = fTinh ? mapTinh.get(fTinh) : -1;
+    const hId = fHuyen ? mapHuyen.get(fHuyen) : -1;
+    const cur = $('f-diem').value;
+    const set = new Set();
+    for (let i = 0; i < ROW_COUNT; i++) {
+        if (tId >= 0 && colTinh[i] !== tId) continue;
+        if (hId >= 0 && colHuyen[i] !== hId) continue;
+        const d = dictDiem[colDiem[i]];
+        if (d) set.add(d);
+    }
+    fillSelect($('f-diem'), set, 'Tất cả Điểm bán', cur);
 }
 
 function onTinhChange() {
     updateHuyenOptions();
     updateDiemOptions();
-    curPage = 0;
-    renderAll();
+    currentPage = 0;
+    applyFilters();
 }
 
 function onHuyenChange() {
     updateDiemOptions();
-    curPage = 0;
-    renderAll();
+    currentPage = 0;
+    applyFilters();
 }
 
 function onFilterChange() {
-    curPage = 0;
-    renderAll();
+    currentPage = 0;
+    applyFilters();
+}
+
+function onSearchInput() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        currentPage = 0;
+        applyFilters();
+    }, 220);
 }
 
 function resetFilters() {
@@ -388,226 +403,228 @@ function resetFilters() {
     updateDiemOptions();
     $('f-diem').value = '';
     $('f-ncc').value = '';
-    $('f-kenh').value = '';
-    curPage = 0;
-    renderAll();
+    currentPage = 0;
+    applyFilters();
 }
 
-function toggleSelectFilter(selectId, value) {
-    const el = $(selectId);
-    el.value = (el.value === value) ? '' : value;
-    if (selectId === 'f-tinh') onTinhChange();
-    else onFilterChange();
-}
+window.pickTinh = function(name) {
+    $('f-tinh').value = ($('f-tinh').value === name) ? '' : name;
+    onTinhChange();
+};
 
-function highlightMatch(text, rawQuery) {
-    const safe = escHtml(text);
-    const q = (rawQuery || '').trim();
-    if (!q || !text) return safe;
-    const normT = stripVN(text), normQ = stripVN(q);
-    if (!normQ) return safe;
-    const idx = normT.indexOf(normQ);
-    if (idx < 0) return safe;
-    return escHtml(text.slice(0, idx)) + `<span class="hl">${escHtml(text.slice(idx, idx + q.length))}</span>` + escHtml(text.slice(idx + q.length));
-}
+window.pickNcc = function(name) {
+    $('f-ncc').value = ($('f-ncc').value === name) ? '' : name;
+    onFilterChange();
+};
 
-// ==============================================
-// RENDER DASHBOARD & BẢNG CHI TIẾT
-// ==============================================
-function renderAll() {
+function applyFilters() {
     const rawQ = $('f-q').value.trim();
     const normQ = stripVN(rawQ);
     const fTinh = $('f-tinh').value;
     const fHuyen = $('f-huyen').value;
     const fDiem = $('f-diem').value;
     const fNcc = $('f-ncc').value;
-    const fKenh = $('f-kenh').value;
 
-    FILTERED = RAW_DATA.filter(d => {
-        if (fTinh && d.tinh !== fTinh) return false;
-        if (fHuyen && d.huyen !== fHuyen) return false;
-        if (fDiem && d.diem !== fDiem) return false;
-        if (fNcc && d.ncc !== fNcc) return false;
-        if (fKenh && d.kenh !== fKenh) return false;
-        if (normQ && !d.searchBlob.includes(normQ)) return false;
-        return true;
-    });
+    const tId = fTinh ? mapTinh.get(fTinh) : -1;
+    const hId = fHuyen ? mapHuyen.get(fHuyen) : -1;
+    const dId = fDiem ? mapDiem.get(fDiem) : -1;
+    const nId = fNcc ? mapNcc.get(fNcc) : -1;
 
-    sortFiltered();
+    filteredIdx = [];
+    let sumGtBl = 0, sumGtVon = 0, sumSl = 0;
+    const diemSet = new Set();
+    const spSet = new Set();
+    const tinhSum = new Float64Array(dictTinh.length);
+    const nccSum = new Float64Array(dictNcc.length);
 
-    // Tiêu đề thông minh
+    for (let i = 0; i < ROW_COUNT; i++) {
+        if (tId >= 0 && colTinh[i] !== tId) continue;
+        if (hId >= 0 && colHuyen[i] !== hId) continue;
+        if (dId >= 0 && colDiem[i] !== dId) continue;
+        if (nId >= 0 && colNcc[i] !== nId) continue;
+
+        if (normQ) {
+            const hay = stripVN(
+                dictTinh[colTinh[i]] + ' ' +
+                dictHuyen[colHuyen[i]] + ' ' +
+                colMaDiem[i] + ' ' +
+                dictDiem[colDiem[i]] + ' ' +
+                dictNcc[colNcc[i]] + ' ' +
+                colMaSp[i] + ' ' +
+                colTenSp[i]
+            );
+            if (!hay.includes(normQ)) continue;
+        }
+
+        filteredIdx.push(i);
+        const gtBl = colGtBl[i];
+        sumGtBl += gtBl;
+        sumGtVon += colGtVon[i];
+        sumSl += colSl[i];
+        diemSet.add(colTinh[i] + '|' + colDiem[i]);
+        if (colMaSp[i]) spSet.add(colMaSp[i]);
+        tinhSum[colTinh[i]] += gtBl;
+        nccSum[colNcc[i]] += gtBl;
+    }
+
+    // Tiêu đề trạng thái
     const parts = [];
-    if (fDiem) parts.push(`Điểm bán: ${escHtml(fDiem)}`);
-    else if (fHuyen) parts.push(`${escHtml(fHuyen)}${fTinh ? ' · ' + escHtml(fTinh) : ''}`);
-    else if (fTinh) parts.push(`Tỉnh: ${escHtml(fTinh)}`);
+    if (fDiem) parts.push(`Điểm bán: ${esc(fDiem)}`);
+    else if (fHuyen) parts.push(`Huyện: ${esc(fHuyen)}`);
+    else if (fTinh) parts.push(`Tỉnh: ${esc(fTinh)}`);
     else parts.push('Toàn mạng lưới');
-    if (fNcc) parts.push(`NCC: ${escHtml(fNcc)}`);
-    if (fKenh) parts.push(`Kênh: ${escHtml(fKenh)}`);
-    if (rawQ) parts.push(`Từ khóa: "${escHtml(rawQ)}"`);
-    $('view-title').innerHTML = `<div class="stitle"><span style="color:var(--mu);font-size:10px">●</span><span style="color:var(--mu)">Đang xem:</span> <b>${parts.join(' · ')}</b></div>`;
+    if (fNcc) parts.push(`NCC: ${esc(fNcc)}`);
+    if (rawQ) parts.push(`Từ khóa: "${esc(rawQ)}"`);
+    $('tk-title').innerHTML = `<div class="stitle"><span style="color:var(--mu);font-size:10px">●</span> <span style="color:var(--mu)">Đang xem:</span> <b>${parts.join(' · ')}</b></div>`;
 
     // KPI
-    let sumGiaVon = 0, sumSoLuong = 0;
-    const tinhSet = new Set(), diemSet = new Set(), spSet = new Set(), nccSet = new Set();
-    FILTERED.forEach(d => {
-        sumGiaVon += d.giaVon;
-        sumSoLuong += d.soLuong;
-        tinhSet.add(d.tinh);
-        diemSet.add(d.tinh + '|' + d.diem);
-        spSet.add(d.maSp + '|' + d.sanPham);
-        nccSet.add(d.ncc);
-    });
-
     const kpis = [
-        ['Tổng giá trị tồn kho (giá vốn)', `<span style="color:var(--ac)">${fmtNum(sumGiaVon)}</span>`],
-        ['Tổng số lượng tồn', `<span style="color:var(--g)">${fmtQty(sumSoLuong)}</span>`],
-        ['Số điểm bán / Tỉnh', `${fmtNum(diemSet.size)} <small style="font-size:12px;font-weight:400;color:var(--mu)">điểm · ${fmtNum(tinhSet.size)} tỉnh</small>`],
-        ['Số mã sản phẩm (SKU)', fmtNum(spSet.size)],
-        ['Số nhà cung cấp (NCC)', fmtNum(nccSet.size)]
+        ['Giá trị tồn (Giá bán lẻ)', `<span style="color:var(--ac)">${fmtTr(sumGtBl)} tr</span>`, `${fmt(sumGtBl)} đ`],
+        ['Giá trị tồn (Giá vốn)', `<span style="color:var(--g)">${fmtTr(sumGtVon)} tr</span>`, `${fmt(sumGtVon)} đ`],
+        ['Tổng số lượng tồn', fmt(sumSl), `${fmt(filteredIdx.length)} dòng hàng`],
+        ['Số điểm bán có tồn', fmt(diemSet.size), 'Điểm giao dịch / kho'],
+        ['Số mã sản phẩm (SKU)', fmt(spSet.size), 'Mã SP NCC khác nhau']
     ];
-    $('kpi-box').innerHTML = kpis.map(([lbl, val]) => `<div class="k"><span>${lbl}</span><b>${val}</b></div>`).join('');
+    $('tk-kpi').innerHTML = kpis.map(([l, v, s]) => `<div class="k"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
 
-    // Biểu đồ Tỉnh (lọc theo mọi bộ lọc trừ Tỉnh)
-    renderBarChart('chart-tinh', RAW_DATA.filter(d => (!fNcc || d.ncc === fNcc) && (!fKenh || d.kenh === fKenh) && (!normQ || d.searchBlob.includes(normQ))), 'tinh', fTinh, 'f-tinh', 'var(--ac)');
-    // Biểu đồ NCC (lọc theo mọi bộ lọc trừ NCC)
-    renderBarChart('chart-ncc', RAW_DATA.filter(d => (!fTinh || d.tinh === fTinh) && (!fHuyen || d.huyen === fHuyen) && (!fDiem || d.diem === fDiem) && (!fKenh || d.kenh === fKenh) && (!normQ || d.searchBlob.includes(normQ))), 'ncc', fNcc, 'f-ncc', 'var(--g)');
-    // Biểu đồ Kênh bán (lọc theo mọi bộ lọc trừ Kênh)
-    renderBarChart('chart-kenh', RAW_DATA.filter(d => (!fTinh || d.tinh === fTinh) && (!fHuyen || d.huyen === fHuyen) && (!fDiem || d.diem === fDiem) && (!fNcc || d.ncc === fNcc) && (!normQ || d.searchBlob.includes(normQ))), 'kenh', fKenh, 'f-kenh', 'var(--a)');
-
-    renderTable();
-}
-
-function renderBarChart(containerId, list, keyField, selectedVal, selectId, barColor) {
-    const map = {};
-    list.forEach(d => { map[d[keyField]] = (map[d[keyField]] || 0) + d.giaVon; });
-    const sorted = Object.entries(map).sort((a,b) => b[1] - a[1]);
-    const maxVal = sorted.length ? Math.max(sorted[0][1], 1) : 1;
-
-    $(containerId).innerHTML = sorted.length ? sorted.map(([name, val]) => `
-        <div class="row${selectedVal === name ? ' sel' : ''}" onclick="toggleSelectFilter('${selectId}', '${name.replace(/'/g, "\\'")}')">
-            <span class="n" title="${escHtml(name)}">${escHtml(name)}</span>
-            <div class="t"><i style="width:${Math.max(0, (val / maxVal) * 100)}%;background:${selectedVal === name ? 'var(--pu)' : barColor}"></i></div>
-            <span class="v" title="${fmtNum(val)}">${fmtShort(val)}</span>
+    // Biểu đồ Tỉnh
+    const tinhList = [];
+    for (let k = 0; k < dictTinh.length; k++) {
+        if (tinhSum[k] > 0) tinhList.push([dictTinh[k], tinhSum[k]]);
+    }
+    tinhList.sort((a, b) => b[1] - a[1]);
+    const maxTinh = tinhList.length ? tinhList[0][1] : 1;
+    $('tk-chart-tinh').innerHTML = tinhList.length ? tinhList.map(([name, val]) => `
+        <div class="row${fTinh === name ? ' sel' : ''}" onclick="pickTinh('${name.replace(/'/g, "\\'")}')">
+            <span class="n" title="${esc(name)}">${esc(name)}</span>
+            <div class="t"><i style="width:${(val / maxTinh) * 100}%;background:${fTinh === name ? 'var(--g)' : 'var(--ac)'}"></i></div>
+            <span class="v">${fmtTr(val)}</span>
         </div>
     `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
-}
 
-function sortFiltered() {
-    FILTERED.sort((a, b) => {
-        const va = a[sortField], vb = b[sortField];
-        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * sortDir;
-        return va.toString().localeCompare(vb.toString(), 'vi') * sortDir;
-    });
-}
+    // Biểu đồ Top 20 NCC
+    const nccList = [];
+    for (let k = 0; k < dictNcc.length; k++) {
+        if (nccSum[k] > 0) nccList.push([dictNcc[k], nccSum[k]]);
+    }
+    nccList.sort((a, b) => b[1] - a[1]);
+    const topNcc = nccList.slice(0, 20);
+    const maxNcc = topNcc.length ? topNcc[0][1] : 1;
+    $('tk-chart-ncc').innerHTML = topNcc.length ? topNcc.map(([name, val]) => `
+        <div class="row${fNcc === name ? ' sel' : ''}" onclick="pickNcc('${name.replace(/'/g, "\\'")}')">
+            <span class="n" title="${esc(name)}">${esc(name)}</span>
+            <div class="t"><i style="width:${(val / maxNcc) * 100}%;background:${fNcc === name ? 'var(--g)' : 'var(--a)'}"></i></div>
+            <span class="v">${fmtTr(val)}</span>
+        </div>
+    `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
 
-function setSort(field) {
-    if (sortField === field) sortDir = -sortDir;
-    else { sortField = field; sortDir = (field === 'giaVon' || field === 'soLuong' || field === 'giaBL') ? -1 : 1; }
-    sortFiltered();
-    curPage = 0;
+    // Sắp xếp giảm dần theo Giá trị tồn bán lẻ (chỉ sort nếu <= 80.000 dòng để mượt tức thì, hoặc sort toàn bộ nhanh bằng Float64Array)
+    filteredIdx.sort((a, b) => colGtBl[b] - colGtBl[a]);
     renderTable();
 }
 
-function sortMark(field) {
-    if (sortField !== field) return '';
-    return sortDir === -1 ? ' ▾' : ' ▴';
-}
-
-function changePage(dir) {
-    curPage += dir;
+window.changePage = function(dir) {
+    currentPage += dir;
     renderTable();
-}
+};
 
 function renderTable() {
-    const rawQ = $('f-q').value.trim();
-    const limit = parseInt($('page-size').value, 10) || 50;
-    const total = FILTERED.length;
+    const limit = 50;
+    const total = filteredIdx.length;
     const maxP = Math.max(0, Math.ceil(total / limit) - 1);
-    if (curPage < 0) curPage = 0;
-    if (curPage > maxP) curPage = maxP;
+    if (currentPage < 0) currentPage = 0;
+    if (currentPage > maxP) currentPage = maxP;
 
-    const start = curPage * limit;
-    const slice = FILTERED.slice(start, start + limit);
+    const start = currentPage * limit;
+    const slice = filteredIdx.slice(start, start + limit);
 
-    $('count-info').innerText = total
-        ? `Hiển thị ${fmtNum(start + 1)}–${fmtNum(Math.min(start + slice.length, total))} / ${fmtNum(total)} dòng`
-        : 'Không có kết quả phù hợp';
+    $('tk-count-info').innerText = total
+        ? `Hiển thị ${fmt(start + 1)}–${fmt(Math.min(start + slice.length, total))} trong tổng số ${fmt(total)} dòng`
+        : 'Không tìm thấy kết quả phù hợp';
 
     if (!slice.length) {
-        $('table-wrap').innerHTML = `<div class="lg" style="padding:20px 0;text-align:center">Không tìm thấy bản ghi tồn kho nào khớp với bộ lọc hiện tại.</div>`;
+        $('tk-table-wrap').innerHTML = `<div class="lg" style="padding:18px 0;text-align:center">Không có dòng tồn kho nào khớp với bộ lọc.</div>`;
         return;
     }
 
-    const sumGiaVon = FILTERED.reduce((s, d) => s + d.giaVon, 0);
-    const sumSoLuong = FILTERED.reduce((s, d) => s + d.soLuong, 0);
+    const rowsHtml = slice.map((idx, k) => `<tr>
+        <td class="num">${start + k + 1}</td>
+        <td><span class="badge">${esc(dictTinh[colTinh[idx]])}</span></td>
+        <td>${esc(dictHuyen[colHuyen[idx]] || '–')}</td>
+        <td style="white-space:nowrap">${esc(colMaDiem[idx] || '–')}</td>
+        <td><b>${esc(dictDiem[colDiem[idx]])}</b></td>
+        <td>${esc(dictNcc[colNcc[idx]])}</td>
+        <td style="white-space:nowrap">${esc(colMaSp[idx] || '–')}</td>
+        <td>${esc(colTenSp[idx] || '–')}</td>
+        <td style="text-align:center">${esc(dictDvt[colDvt[idx]] || '–')}</td>
+        <td class="rgt"><b>${fmt(colSl[idx])}</b></td>
+        <td class="rgt">${fmt(colGiaBl[idx])}</td>
+        <td class="rgt"><b>${fmt(colGtBl[idx])}</b></td>
+        <td class="rgt">${fmt(colGtVon[idx])}</td>
+    </tr>`).join('');
 
-    const tbody = slice.map((d, i) => `
-        <tr>
-            <td class="num">${start + i + 1}</td>
-            <td><span class="badge">${highlightMatch(d.tinh, rawQ)}</span></td>
-            <td>${highlightMatch(d.huyen, rawQ)}</td>
-            <td><b>${highlightMatch(d.diem, rawQ)}</b></td>
-            <td>${highlightMatch(d.ncc, rawQ)}</td>
-            <td><span class="badge-ch">${highlightMatch(d.kenh, rawQ)}</span></td>
-            <td class="rgt">${fmtNum(d.giaBL)}</td>
-            <td class="rgt"><b>${fmtNum(d.giaVon)}</b></td>
-            <td style="white-space:nowrap">${highlightMatch(d.maSp, rawQ)}</td>
-            <td>${highlightMatch(d.sanPham, rawQ)}</td>
-            <td class="rgt"><b>${fmtQty(d.soLuong)}</b></td>
-        </tr>
-    `).join('');
-
-    $('table-wrap').innerHTML = `
+    $('tk-table-wrap').innerHTML = `
         <table>
             <thead>
                 <tr>
                     <th class="num">#</th>
-                    <th class="sort" onclick="setSort('tinh')">Tỉnh${sortMark('tinh')}</th>
-                    <th class="sort" onclick="setSort('huyen')">Huyện${sortMark('huyen')}</th>
-                    <th class="sort" onclick="setSort('diem')">Điểm bán${sortMark('diem')}</th>
-                    <th class="sort" onclick="setSort('ncc')">NCC${sortMark('ncc')}</th>
-                    <th class="sort" onclick="setSort('kenh')">Kênh bán${sortMark('kenh')}</th>
-                    <th class="rgt sort" onclick="setSort('giaBL')">Giá bán lẻ (+VAT)${sortMark('giaBL')}</th>
-                    <th class="rgt sort" onclick="setSort('giaVon')">Giá trị tồn kho theo giá vốn${sortMark('giaVon')}</th>
-                    <th class="sort" onclick="setSort('maSp')">Mã SP NCC${sortMark('maSp')}</th>
-                    <th class="sort" onclick="setSort('sanPham')">Sản phẩm${sortMark('sanPham')}</th>
-                    <th class="rgt sort" onclick="setSort('soLuong')">Số lượng${sortMark('soLuong')}</th>
+                    <th>Tỉnh</th>
+                    <th>Huyện</th>
+                    <th>Mã điểm</th>
+                    <th>Điểm bán</th>
+                    <th>NCC</th>
+                    <th>Mã SP</th>
+                    <th>Sản phẩm</th>
+                    <th style="text-align:center">ĐVT</th>
+                    <th class="rgt">SL</th>
+                    <th class="rgt">Giá bán lẻ</th>
+                    <th class="rgt">GT tồn (BL)</th>
+                    <th class="rgt">GT tồn (Vốn)</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr class="sum-row">
-                    <td colspan="7">TỔNG CỘNG (${fmtNum(total)} dòng đang lọc)</td>
-                    <td class="rgt" style="color:var(--ac)">${fmtNum(sumGiaVon)}</td>
-                    <td colspan="2"></td>
-                    <td class="rgt" style="color:var(--g)">${fmtQty(sumSoLuong)}</td>
-                </tr>
-                ${tbody}
-            </tbody>
+            <tbody>${rowsHtml}</tbody>
         </table>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
-            <button class="btn" onclick="changePage(-1)" ${curPage === 0 ? 'disabled' : ''}>◀ Trước</button>
-            <span class="lg">Trang ${curPage + 1} / ${maxP + 1}</span>
-            <button class="btn" onclick="changePage(1)" ${curPage >= maxP ? 'disabled' : ''}>Sau ▶</button>
+            <button type="button" class="btn" onclick="changePage(-1)" ${currentPage === 0 ? 'disabled' : ''}>◀ Trước</button>
+            <span class="lg">Trang ${fmt(currentPage + 1)} / ${fmt(maxP + 1)}</span>
+            <button type="button" class="btn" onclick="changePage(1)" ${currentPage >= maxP ? 'disabled' : ''}>Sau ▶</button>
         </div>
     `;
 }
 
-// ==============================================
-// XUẤT EXCEL (CSV UTF-8 BOM)
-// ==============================================
-function exportCSV() {
-    if (!FILTERED.length) return;
-    const headers = ['STT','Tỉnh','Huyện','Điểm bán','NCC','Kênh bán','Giá bán lẻ (+VAT)','Giá trị tồn kho theo giá vốn','Mã SP NCC','Sản phẩm','Số lượng'];
-    const csvCell = v => '"' + (v === null || v === undefined ? '' : v.toString()).replace(/"/g, '""') + '"';
-    const lines = [headers.map(csvCell).join(',')];
-    FILTERED.forEach((d, i) => {
-        lines.push([i + 1, d.tinh, d.huyen, d.diem, d.ncc, d.kenh, d.giaBL, d.giaVon, d.maSp, d.sanPham, d.soLuong].map(csvCell).join(','));
-    });
-    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+function exportExcel() {
+    if (!filteredIdx.length) return;
+    const csvEsc = v => {
+        const s = (v === undefined || v === null) ? '' : String(v);
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const header = ['Tỉnh','Huyện','Mã điểm','Điểm bán','NCC','Ngành hàng','Mã SP NCC','Sản phẩm','ĐVT','Số lượng','Giá bán lẻ (+VAT)','GT tồn (Giá bán lẻ)','Giá vốn (+VAT)','GT tồn (Giá vốn)','Kho'];
+    const chunks = ['\uFEFF' + header.map(csvEsc).join(',') + '\r\n'];
+    for (let k = 0; k < filteredIdx.length; k++) {
+        const i = filteredIdx[k];
+        chunks.push([
+            dictTinh[colTinh[i]],
+            dictHuyen[colHuyen[i]],
+            colMaDiem[i],
+            dictDiem[colDiem[i]],
+            dictNcc[colNcc[i]],
+            dictNganh[colNganh[i]],
+            colMaSp[i],
+            colTenSp[i],
+            dictDvt[colDvt[i]],
+            colSl[i],
+            colGiaBl[i],
+            colGtBl[i],
+            colGiaVon[i],
+            colGtVon[i],
+            colKho[i]
+        ].map(csvEsc).join(',') + '\r\n');
+    }
+    const blob = new Blob(chunks, { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `Bao_cao_ton_kho_${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `Ton_kho_diem_${new Date().toISOString().slice(0,10)}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
