@@ -11,6 +11,13 @@ h1{font-size:19px;margin:0; display:flex; align-items:center; gap:10px;}
 h1 img { height: 32px; width: auto; max-width: 150px; object-fit: contain; }
 h2{font-size:14px;margin:0 0 8px}.sub,.lg{color:var(--mu);font-size:12px}.sub{margin:2px 0 10px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+@media (min-width: 769px){
+    .tabs{
+        position:sticky;top:0;z-index:400;
+        background:var(--bg);padding:8px 0;margin-top:-8px;
+        border-bottom:1px solid var(--bd);
+    }
+}
 .tabs > button, .tab-dd-btn{background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer;font-weight:500;}
 .tabs > button.on, .tab-dd-btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .tab-dd{position:relative;display:inline-block}
@@ -1599,6 +1606,12 @@ async function loadTenderData() {
             let ySelect = $('td-year');
             ySelect.innerHTML = '<option value="all">Tất cả các năm</option>';
             years.forEach(y => ySelect.add(new Option(y, y)));
+            const curYearStr = String(new Date().getFullYear());
+            if (years.includes(curYearStr)) {
+                ySelect.value = curYearStr;
+            } else if (years.length > 0) {
+                ySelect.value = years[years.length - 1];
+            }
             
             let mSelect = $('td-month');
             mSelect.innerHTML = '<option value="all">Tất cả các tháng</option>';
