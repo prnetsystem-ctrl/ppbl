@@ -11,22 +11,34 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:12px 14px}
 h1{font-size:18px;margin:0 0 2px;font-weight:700;color:var(--tx)}
 .sub{color:var(--mu);font-size:12px;margin:0 0 10px}
-.bar{
-    display:flex;flex-wrap:nowrap;gap:8px;align-items:center;
+#tk-bar.bar{
+    display:grid !important;
+    grid-template-columns:minmax(250px,2.2fr) minmax(130px,1fr) minmax(140px,1fr) minmax(155px,1.1fr) minmax(130px,1fr) auto auto !important;
+    gap:8px !important;
+    align-items:center !important;
     background:var(--cd);border:1px solid var(--bd);border-radius:10px;
-    padding:8px 10px;margin-bottom:10px;overflow-x:auto;
+    padding:8px 10px !important;margin-bottom:10px;overflow-x:auto !important;
 }
-.bar label{
-    font-size:12px;color:var(--mu);display:inline-flex;gap:5px;
-    align-items:center;white-space:nowrap;flex-shrink:0;
+#tk-bar label{
+    font-size:12px !important;color:var(--mu);display:flex !important;gap:5px !important;
+    align-items:center !important;white-space:nowrap !important;min-width:0 !important;width:100% !important;
 }
-.bar label.grow{flex:1 1 180px;min-width:160px}
-.bar label.grow input{width:100%}
+#tk-bar label.grow{min-width:240px !important}
 select,input[type="search"]{
     background:var(--bg);color:var(--tx);border:1px solid var(--bd);
     border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px;outline:none;
 }
-select{max-width:140px}
+#tk-bar #f-q{
+    flex:1 1 auto !important;width:100% !important;min-width:170px !important;max-width:none !important;
+    padding:5px 9px !important;font-size:12.5px !important;
+}
+#tk-bar select{
+    flex:1 1 auto !important;width:100% !important;min-width:85px !important;max-width:none !important;
+    padding:5px 6px !important;font-size:12.5px !important;text-overflow:ellipsis;
+}
+#tk-bar button{
+    white-space:nowrap !important;flex-shrink:0 !important;padding:5px 10px !important;font-size:12.5px !important;
+}
 select:focus,input[type="search"]:focus{border-color:var(--ac)}
 .btn{
     background:var(--cd);color:var(--tx);border:1px solid var(--bd);
@@ -100,7 +112,7 @@ tbody tr:hover{background:var(--bg)}
     <button type="button" class="btn btn-excel" id="btn-export" onclick="exportExcel()" disabled>⬇ Xuất Excel</button>
 </div>
 
-<div id="tk-loading">Đang tải dữ liệu tồn kho từ Google Sheets...</div>
+<div id="tk-loading">Đang tải dữ liệu tồn kho từ hệ thống, vui lòng chờ trong giây lát...</div>
 
 <div id="tk-main" style="display:none">
     <div id="tk-title"></div>
@@ -251,11 +263,16 @@ async function loadData() {
             return fallback;
         };
 
-        const iTinh   = findCol(['tinh'], 1);
-        const iHuyen  = findCol(['huyen', 'bdx', 'buu dien xa'], 2);
-        const iDiem   = findCol(['diem ban'], 4);
-        const iNcc    = findCol(['ncc', 'nha cung cap'], 5);
-        const iGiaBl  = findCol(['gia ban le'], 9);
+        const findExactOrFiltered = (predicate, fallback) => {
+            const idx = headerCols.findIndex(predicate);
+            return idx >= 0 ? idx : fallback;
+        };
+
+        const iTinh   = findExactOrFiltered(h => h === 'tinh' || h === 'ten tinh' || (h.includes('tinh') && !h.includes('ma')), 1);
+        const iHuyen  = findExactOrFiltered(h => h === 'huyen' || h.includes('huyen') || h.includes('bdx') || h.includes('buu dien xa'), 2);
+        const iDiem   = findExactOrFiltered(h => h === 'diem ban' || (h.includes('diem ban') && !h.includes('ma')), 4);
+        const iNcc    = findExactOrFiltered(h => h === 'ncc' || h.includes('nha cung cap') || (h.includes('ncc') && !h.includes('ma')), 5);
+        const iGiaBl  = findExactOrFiltered(h => h.includes('gia ban le') && !h.includes('gia tri'), 9);
         const iGtVon  = findCol(['gia tri ton kho theo gia von', 'ton kho theo gia von'], 12);
         const iMaSp   = findCol(['ma sp'], 13);
         const iTenSp  = findCol(['san pham'], 14);
