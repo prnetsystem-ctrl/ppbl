@@ -80,8 +80,28 @@ tbody tr:hover{background:var(--bg)}
     display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-size:13px;
 }
 #tk-loading{
-    background:var(--cd);border:1px solid var(--bd);border-radius:10px;
-    padding:28px 16px;text-align:center;color:var(--mu);margin-bottom:10px;
+    background:var(--cd);border:1px solid var(--bd);border-radius:12px;
+    padding:44px 24px;text-align:center;color:var(--tx);margin-bottom:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.05);
+}
+.tk-loading-text{
+    font-size:18px;font-weight:700;color:var(--ac);letter-spacing:0.2px;
+}
+.tk-progress-wrap{
+    width:100%;max-width:440px;height:10px;background:var(--bg);
+    border-radius:999px;overflow:hidden;border:1px solid var(--bd);position:relative;
+}
+.tk-progress-bar{
+    position:absolute;top:0;left:0;height:100%;width:40%;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--ac), #4da3ff, var(--g));
+    animation:tk-slide 1.35s ease-in-out infinite;
+}
+@keyframes tk-slide{
+    0%{left:-42%;width:38%}
+    50%{left:32%;width:52%}
+    100%{left:102%;width:38%}
 }
 .err-box{color:var(--r);font-weight:600}
 </style>
@@ -112,7 +132,10 @@ tbody tr:hover{background:var(--bg)}
     <button type="button" class="btn btn-excel" id="btn-export" onclick="exportExcel()" disabled>⬇ Xuất Excel</button>
 </div>
 
-<div id="tk-loading">Đang tải dữ liệu tồn kho từ hệ thống, vui lòng chờ trong giây lát...</div>
+<div id="tk-loading">
+    <div class="tk-loading-text">Đang tải dữ liệu tồn kho từ hệ thống, vui lòng chờ trong giây lát...</div>
+    <div class="tk-progress-wrap"><div class="tk-progress-bar"></div></div>
+</div>
 
 <div id="tk-main" style="display:none">
     <div id="tk-title"></div>
@@ -120,11 +143,11 @@ tbody tr:hover{background:var(--bg)}
 
     <div class="grid">
         <div class="c">
-            <div class="t-h3">GIÁ TRỊ TỒN KHO THEO GIÁ VỐN — TỈNH / BĐT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="t-h3">GIÁ TRỊ TỒN KHO THEO GIÁ BÁN LẺ — TỈNH / BĐT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
             <div class="chart-scroll" id="tk-chart-tinh"></div>
         </div>
         <div class="c">
-            <div class="t-h3">TOP 20 NHÀ CUNG CẤP (NCC) TỒN KHO THEO GIÁ VỐN <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="t-h3">TOP 20 NHÀ CUNG CẤP (NCC) TỒN KHO THEO GIÁ BÁN LẺ <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
             <div class="chart-scroll" id="tk-chart-ncc"></div>
         </div>
     </div>
@@ -197,7 +220,7 @@ function intern(val, arr, map) {
 let ROW_COUNT = 0;
 let colTinh, colHuyen, colDiem, colNcc, colDvt;
 let colMaSp = [], colTenSp = [];
-let colGiaBl, colGtVon, colSl;
+let colGiaBl, colGtBl, colSl;
 
 let filteredIdx = [];
 let currentPage = 0;
@@ -273,7 +296,7 @@ async function loadData() {
         const iDiem   = findExactOrFiltered(h => h === 'diem ban' || (h.includes('diem ban') && !h.includes('ma')), 4);
         const iNcc    = findExactOrFiltered(h => h === 'ncc' || h.includes('nha cung cap') || (h.includes('ncc') && !h.includes('ma')), 5);
         const iGiaBl  = findExactOrFiltered(h => h.includes('gia ban le') && !h.includes('gia tri'), 9);
-        const iGtVon  = findCol(['gia tri ton kho theo gia von', 'ton kho theo gia von'], 12);
+        const iGtBl   = findCol(['gia tri ton kho theo gia ban le', 'ton kho theo gia ban le'], 10);
         const iMaSp   = findCol(['ma sp'], 13);
         const iTenSp  = findCol(['san pham'], 14);
         const iSl     = findCol(['so luong'], 15);
@@ -286,7 +309,7 @@ async function loadData() {
         colNcc   = new Uint16Array(maxN);
         colDvt   = new Uint16Array(maxN);
         colGiaBl = new Float64Array(maxN);
-        colGtVon = new Float64Array(maxN);
+        colGtBl  = new Float64Array(maxN);
         colSl    = new Float64Array(maxN);
 
         let n = 0;
@@ -311,7 +334,7 @@ async function loadData() {
             colTenSp.push(tenSp);
 
             colGiaBl[n] = parseNum(c[iGiaBl]);
-            colGtVon[n] = parseNum(c[iGtVon]);
+            colGtBl[n]  = parseNum(c[iGtBl]);
             colSl[n]    = parseNum(c[iSl]);
             n++;
         }
@@ -441,7 +464,7 @@ function applyFilters() {
     const nId = fNcc ? mapNcc.get(fNcc) : -1;
 
     filteredIdx = [];
-    let sumGtVon = 0, sumSl = 0;
+    let sumGtBl = 0, sumSl = 0;
     const diemSet = new Set();
     const spSet = new Set();
     const nccSet = new Set();
@@ -467,14 +490,14 @@ function applyFilters() {
         }
 
         filteredIdx.push(i);
-        const gtVon = colGtVon[i];
-        sumGtVon += gtVon;
+        const gtBl = colGtBl[i];
+        sumGtBl += gtBl;
         sumSl += colSl[i];
         diemSet.add(colTinh[i] + '|' + colDiem[i]);
         if (colMaSp[i]) spSet.add(colMaSp[i]);
         nccSet.add(colNcc[i]);
-        tinhSum[colTinh[i]] += gtVon;
-        nccSum[colNcc[i]] += gtVon;
+        tinhSum[colTinh[i]] += gtBl;
+        nccSum[colNcc[i]] += gtBl;
     }
 
     // Tiêu đề trạng thái
@@ -489,7 +512,7 @@ function applyFilters() {
 
     // KPI
     const kpis = [
-        ['Giá trị tồn theo giá vốn', `<span style="color:var(--ac)">${fmtTr(sumGtVon)} tr</span>`, `${fmt(sumGtVon)} đ`],
+        ['Giá trị tồn theo giá bán lẻ', `<span style="color:var(--ac)">${fmtTr(sumGtBl)} tr</span>`, `${fmt(sumGtBl)} đ`],
         ['Tổng số lượng tồn', fmt(sumSl), `${fmt(filteredIdx.length)} dòng hàng`],
         ['Số điểm bán có tồn', fmt(diemSet.size), 'Điểm giao dịch / kho'],
         ['Số mã sản phẩm (SKU)', fmt(spSet.size), 'Mã SP NCC khác nhau'],
@@ -528,8 +551,8 @@ function applyFilters() {
         </div>
     `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
 
-    // Sắp xếp giảm dần theo Giá trị tồn kho theo giá vốn
-    filteredIdx.sort((a, b) => colGtVon[b] - colGtVon[a]);
+    // Sắp xếp giảm dần theo Giá trị tồn kho theo giá bán lẻ
+    filteredIdx.sort((a, b) => colGtBl[b] - colGtBl[a]);
     renderTable();
 }
 
@@ -564,7 +587,7 @@ function renderTable() {
         <td><b>${esc(dictDiem[colDiem[idx]])}</b></td>
         <td>${esc(dictNcc[colNcc[idx]])}</td>
         <td class="rgt">${fmt(colGiaBl[idx])}</td>
-        <td class="rgt"><b>${fmt(colGtVon[idx])}</b></td>
+        <td class="rgt"><b>${fmt(colGtBl[idx])}</b></td>
         <td style="white-space:nowrap">${esc(colMaSp[idx] || '–')}</td>
         <td>${esc(colTenSp[idx] || '–')}</td>
         <td class="rgt"><b>${fmt(colSl[idx])}</b></td>
@@ -581,7 +604,7 @@ function renderTable() {
                     <th>Điểm bán</th>
                     <th>NCC</th>
                     <th class="rgt">Giá bán lẻ (+VAT)</th>
-                    <th class="rgt">Giá trị tồn kho theo giá vốn</th>
+                    <th class="rgt">Giá trị tồn kho theo giá bán lẻ</th>
                     <th>Mã SP NCC</th>
                     <th>Sản phẩm</th>
                     <th class="rgt">Số lượng</th>
@@ -604,7 +627,7 @@ function exportExcel() {
         const s = (v === undefined || v === null) ? '' : String(v);
         return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
-    const header = ['Tỉnh','Huyện','Điểm bán','NCC','Giá bán lẻ (+VAT)','Giá trị tồn kho theo giá vốn','Mã SP NCC','Sản phẩm','Số lượng','ĐVT'];
+    const header = ['Tỉnh','Huyện','Điểm bán','NCC','Giá bán lẻ (+VAT)','Giá trị tồn kho theo giá bán lẻ','Mã SP NCC','Sản phẩm','Số lượng','ĐVT'];
     const chunks = ['\uFEFF' + header.map(csvEsc).join(',') + '\r\n'];
     for (let k = 0; k < filteredIdx.length; k++) {
         const i = filteredIdx[k];
@@ -614,7 +637,7 @@ function exportExcel() {
             dictDiem[colDiem[i]],
             dictNcc[colNcc[i]],
             colGiaBl[i],
-            colGtVon[i],
+            colGtBl[i],
             colMaSp[i],
             colTenSp[i],
             colSl[i],
