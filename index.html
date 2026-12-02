@@ -1114,60 +1114,125 @@ function switchTab7Mode(mode) {
 // TAB 7: ẨN KÊNH BÁN & THU GỌN BỘ LỌC TRÊN 1 HÀNG TRONG tonkho.html
 // ==============================================
 function customizeTonkhoIframe(iframe) {
-    try {
-        const doc = iframe.contentDocument || iframe.contentWindow.document;
-        if (!doc || !doc.head) return;
+    const applyPatch = () => {
+        try {
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            if (!doc || !doc.body) return;
 
-        // Ẩn bộ lọc Kênh bán (label chứa text "Kênh bán")
-        doc.querySelectorAll('label').forEach(lbl => {
-            const txt = (lbl.textContent || '').trim().toLowerCase();
-            if (txt.includes('kênh bán') || txt.includes('kenh ban')) {
-                lbl.style.display = 'none';
-            }
-        });
+            const norm = (s) => (s || '').toString()
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+                .toLowerCase().trim();
 
-        // Thu gọn thanh bộ lọc trên 1 hàng duy nhất
-        const style = doc.createElement('style');
-        style.textContent = `
-            .bar, .filter-bar, .filters, .toolbar {
-                display: flex !important;
-                flex-wrap: nowrap !important;
-                align-items: center !important;
-                gap: 6px !important;
-                overflow-x: auto !important;
-                padding: 8px 10px !important;
+            const hideField = (el) => {
+                if (!el) return;
+                const parent = el.parentElement;
+                if (parent && parent !== doc.body) {
+                    const tag = parent.tagName;
+                    const selectsInParent = parent.querySelectorAll('select').length;
+                    const inputsInParent = parent.querySelectorAll('input').length;
+                    const btnsInParent = parent.querySelectorAll('button').length;
+                    if (tag === 'LABEL' || (selectsInParent <= 1 && inputsInParent === 0 && btnsInParent === 0 && parent.children.length <= 2)) {
+                        parent.style.setProperty('display', 'none', 'important');
+                        return;
+                    }
+                }
+                el.style.setProperty('display', 'none', 'important');
+                const prev = el.previousElementSibling;
+                if (prev && norm(prev.textContent).includes('kenh')) {
+                    prev.style.setProperty('display', 'none', 'important');
+                }
+            };
+
+            // 1. Tìm <select> Kênh bán theo id/name hoặc option "Tất cả Kênh"
+            doc.querySelectorAll('select').forEach(sel => {
+                const idName = norm((sel.id || '') + ' ' + (sel.name || '') + ' ' + (sel.getAttribute('aria-label') || ''));
+                const optText = Array.from(sel.options || []).map(o => norm(o.textContent)).join(' ');
+                if (idName.includes('kenh') || idName.includes('channel') || optText.includes('tat ca kenh')) {
+                    hideField(sel);
+                }
+            });
+
+            // 2. Tìm nhãn chữ "Kênh bán" (label / span / div)
+            doc.querySelectorAll('label, span, div, p').forEach(el => {
+                if (el.children.length > 1) return;
+                const txt = norm(el.textContent);
+                if (txt === 'kenh ban' || txt === 'kenh ban:' || (txt.startsWith('kenh ban') && txt.length <= 28)) {
+                    const forId = el.getAttribute('for');
+                    if (forId && doc.getElementById(forId)) {
+                        doc.getElementById(forId).style.setProperty('display', 'none', 'important');
+                    }
+                    const next = el.nextElementSibling;
+                    if (next && next.tagName === 'SELECT') {
+                        next.style.setProperty('display', 'none', 'important');
+                    }
+                    hideField(el);
+                }
+            });
+
+            // 3. Tự động tìm đúng thanh bộ lọc chứa các thẻ <select> & <input> để ép lên 1 hàng
+            const firstSel = doc.querySelector('select');
+            if (firstSel) {
+                let container = firstSel.parentElement;
+                while (container && container !== doc.body) {
+                    if (container.querySelectorAll('select').length >= 3) break;
+                    container = container.parentElement;
+                }
+                if (container && container !== doc.body) {
+                    container.classList.add('tk-one-row-bar');
+                }
             }
-            .bar label, .filter-bar label, .filters label {
-                white-space: nowrap !important;
-                display: inline-flex !important;
-                align-items: center !important;
-                gap: 4px !important;
-                font-size: 12px !important;
-                flex-shrink: 0 !important;
+
+            // 4. Chèn CSS thu gọn bộ lọc trên 1 hàng
+            if (!doc.getElementById('tk-custom-style')) {
+                const style = doc.createElement('style');
+                style.id = 'tk-custom-style';
+                style.textContent = `
+                    .tk-one-row-bar, .bar, .filter-bar, .filters, .toolbar {
+                        display: flex !important;
+                        flex-wrap: nowrap !important;
+                        align-items: center !important;
+                        gap: 6px !important;
+                        overflow-x: auto !important;
+                        padding: 8px 10px !important;
+                    }
+                    .tk-one-row-bar > *, .bar label, .filter-bar label, .filters label {
+                        white-space: nowrap !important;
+                        display: inline-flex !important;
+                        align-items: center !important;
+                        gap: 4px !important;
+                        font-size: 12px !important;
+                        flex-shrink: 0 !important;
+                    }
+                    .tk-one-row-bar input[type="search"], .tk-one-row-bar input[type="text"],
+                    .bar input[type="search"], .bar input[type="text"] {
+                        width: 175px !important;
+                        min-width: 130px !important;
+                        padding: 4px 7px !important;
+                        font-size: 12.5px !important;
+                    }
+                    .tk-one-row-bar select, .bar select {
+                        max-width: 125px !important;
+                        padding: 4px 6px !important;
+                        font-size: 12.5px !important;
+                    }
+                    .tk-one-row-bar button, .bar button {
+                        white-space: nowrap !important;
+                        flex-shrink: 0 !important;
+                        padding: 5px 10px !important;
+                        font-size: 12.5px !important;
+                    }
+                `;
+                doc.head.appendChild(style);
             }
-            .bar input[type="search"], .bar input[type="text"],
-            .filter-bar input[type="search"], .filter-bar input[type="text"] {
-                width: 170px !important;
-                min-width: 130px !important;
-                padding: 4px 7px !important;
-                font-size: 12.5px !important;
-            }
-            .bar select, .filter-bar select {
-                max-width: 125px !important;
-                padding: 4px 6px !important;
-                font-size: 12.5px !important;
-            }
-            .bar button, .filter-bar button {
-                white-space: nowrap !important;
-                flex-shrink: 0 !important;
-                padding: 5px 10px !important;
-                font-size: 12.5px !important;
-            }
-        `;
-        doc.head.appendChild(style);
-    } catch (e) {
-        console.warn('Không thể tùy chỉnh iframe tonkho.html:', e);
-    }
+        } catch (e) {
+            console.warn('Không thể tùy chỉnh iframe tonkho.html (có thể do mở trực tiếp file://):', e);
+        }
+    };
+
+    applyPatch();
+    setTimeout(applyPatch, 300);
+    setTimeout(applyPatch, 1000);
 }
 
 // ==============================================
