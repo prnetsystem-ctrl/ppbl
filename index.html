@@ -152,7 +152,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 }
 #tonkho-iframe {
     width: 100%;
-    height: calc(100vh - 190px);
+    height: calc(100vh - 135px);
     min-height: 680px;
     border: none;
     display: block;
@@ -287,14 +287,6 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 
 <!-- TAB 7: DOANH THU ĐIỂM & TỒN KHO ĐIỂM -->
 <div class="v2" id="p8">
-    <div class="bar" style="margin-bottom:10px;padding:6px 12px">
-        <label style="font-weight:600;color:var(--tx)">Chế độ xem
-            <select id="tab7-mode" onchange="switchTab7Mode(this.value)" style="font-weight:600;color:var(--ac)">
-                <option value="dt">Doanh thu điểm</option>
-                <option value="tk">Tồn kho điểm</option>
-            </select>
-        </label>
-    </div>
 
     <!-- PHẦN 1: DOANH THU ĐIỂM -->
     <div id="dtd-view">
@@ -345,7 +337,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     <!-- PHẦN 2: TỒN KHO ĐIỂM (NHÚNG IFRAME tonkho.html) -->
     <div id="tonkho-view" style="display:none">
         <div class="studio-wrap">
-            <iframe id="tonkho-iframe" title="Báo cáo Tồn kho điểm bán"></iframe>
+            <iframe id="tonkho-iframe" title="Báo cáo Tồn kho điểm bán" onload="customizeTonkhoIframe(this)"></iframe>
         </div>
     </div>
 </div>
@@ -1114,6 +1106,67 @@ function switchTab7Mode(mode) {
     if (isTk && !tonkhoLoaded) {
         tonkhoLoaded = true;
         $('tonkho-iframe').src = 'tonkho.html';
+    }
+}
+
+
+// ==============================================
+// TAB 7: ẨN KÊNH BÁN & THU GỌN BỘ LỌC TRÊN 1 HÀNG TRONG tonkho.html
+// ==============================================
+function customizeTonkhoIframe(iframe) {
+    try {
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        if (!doc || !doc.head) return;
+
+        // Ẩn bộ lọc Kênh bán (label chứa text "Kênh bán")
+        doc.querySelectorAll('label').forEach(lbl => {
+            const txt = (lbl.textContent || '').trim().toLowerCase();
+            if (txt.includes('kênh bán') || txt.includes('kenh ban')) {
+                lbl.style.display = 'none';
+            }
+        });
+
+        // Thu gọn thanh bộ lọc trên 1 hàng duy nhất
+        const style = doc.createElement('style');
+        style.textContent = `
+            .bar, .filter-bar, .filters, .toolbar {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                align-items: center !important;
+                gap: 6px !important;
+                overflow-x: auto !important;
+                padding: 8px 10px !important;
+            }
+            .bar label, .filter-bar label, .filters label {
+                white-space: nowrap !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 4px !important;
+                font-size: 12px !important;
+                flex-shrink: 0 !important;
+            }
+            .bar input[type="search"], .bar input[type="text"],
+            .filter-bar input[type="search"], .filter-bar input[type="text"] {
+                width: 170px !important;
+                min-width: 130px !important;
+                padding: 4px 7px !important;
+                font-size: 12.5px !important;
+            }
+            .bar select, .filter-bar select {
+                max-width: 125px !important;
+                padding: 4px 6px !important;
+                font-size: 12.5px !important;
+            }
+            .bar button, .filter-bar button {
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+                padding: 5px 10px !important;
+                font-size: 12.5px !important;
+            }
+        `;
+        doc.head.appendChild(style);
+    } catch (e) {
+        console.warn('Không thể tùy chỉnh iframe tonkho.html:', e);
     }
 }
 
