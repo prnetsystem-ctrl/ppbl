@@ -121,7 +121,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 .gdx-bar-row.sel { background: rgba(31,95,191,0.12); outline: 1px solid var(--ac); }
 .gdx-hl { background: rgba(224,161,43,0.3); border-radius: 2px; padding: 0 1px; }
 
-/* --- CSS TAB 8: IFRAME BIỂU ĐỒ CHUYỂN ĐỘNG --- */
+/* --- CSS IFRAME BIỂU ĐỒ & TỒN KHO ĐIỂM --- */
 .studio-wrap {
     background: var(--cd);
     border: 1px solid var(--bd);
@@ -132,6 +132,14 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
 #studio-iframe {
     width: 100%;
     height: calc(100vh - 135px);
+    min-height: 680px;
+    border: none;
+    display: block;
+    background: var(--bg);
+}
+#tonkho-iframe {
+    width: 100%;
+    height: calc(100vh - 190px);
     min-height: 680px;
     border: none;
     display: block;
@@ -258,49 +266,68 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     </div>
 </div>
 
-<!-- TAB 7: DOANH THU ĐIỂM -->
+<!-- TAB 7: DOANH THU ĐIỂM & TỒN KHO ĐIỂM -->
 <div class="v2" id="p8">
-    <div class="bar gdx-bar" style="margin-bottom:10px">
-        <label style="flex:1;min-width:170px">Tìm nhanh
-            <input type="search" id="dtd-q" placeholder="Tìm BĐT/TP/TT, BĐX/P, Mã điểm, Điểm bán..." style="width:100%;min-width:140px" oninput="onDtdFilterChange()">
+    <div class="bar" style="margin-bottom:10px;padding:6px 12px">
+        <label style="font-weight:600;color:var(--tx)">Chế độ xem
+            <select id="tab7-mode" onchange="switchTab7Mode(this.value)" style="font-weight:600;color:var(--ac)">
+                <option value="dt">Doanh thu điểm</option>
+                <option value="tk">Tồn kho điểm</option>
+            </select>
         </label>
-        <label>BĐT/TP/TT
-            <select id="dtd-bdt" style="max-width:155px" onchange="onDtdBdtChange()"><option value="">Tất cả BĐT/TP/TT</option></select>
-        </label>
-        <label>BĐX/P
-            <select id="dtd-bdx" style="max-width:160px" onchange="onDtdBdxChange()"><option value="">Tất cả BĐX/P</option></select>
-        </label>
-        <label>Điểm bán
-            <select id="dtd-diem" style="max-width:175px" onchange="onDtdFilterChange()"><option value="">Tất cả Điểm bán</option></select>
-        </label>
-        <label id="dtd-month-wrap" style="display:none">Tháng
-            <select id="dtd-month" style="max-width:100px" onchange="onDtdFilterChange()"><option value="">Tất cả</option></select>
-        </label>
-        <button class="btn" onclick="resetDtdFilters()" style="white-space:nowrap;flex-shrink:0;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-weight:600">↺ Xóa lọc</button>
     </div>
 
-    <div id="dtd-title"></div>
-    <div class="kp" id="dtd-kpi">
-        <div class="k"><span>Đang tải dữ liệu Doanh thu điểm...</span><b>...</b></div>
-    </div>
+    <!-- PHẦN 1: DOANH THU ĐIỂM -->
+    <div id="dtd-view">
+        <div class="bar gdx-bar" style="margin-bottom:10px">
+            <label style="flex:1;min-width:170px">Tìm nhanh
+                <input type="search" id="dtd-q" placeholder="Tìm BĐT/TP/TT, BĐX/P, Mã điểm, Điểm bán..." style="width:100%;min-width:140px" oninput="onDtdFilterChange()">
+            </label>
+            <label>BĐT/TP/TT
+                <select id="dtd-bdt" style="max-width:155px" onchange="onDtdBdtChange()"><option value="">Tất cả BĐT/TP/TT</option></select>
+            </label>
+            <label>BĐX/P
+                <select id="dtd-bdx" style="max-width:160px" onchange="onDtdBdxChange()"><option value="">Tất cả BĐX/P</option></select>
+            </label>
+            <label>Điểm bán
+                <select id="dtd-diem" style="max-width:175px" onchange="onDtdFilterChange()"><option value="">Tất cả Điểm bán</option></select>
+            </label>
+            <label id="dtd-month-wrap" style="display:none">Tháng
+                <select id="dtd-month" style="max-width:100px" onchange="onDtdFilterChange()"><option value="">Tất cả</option></select>
+            </label>
+            <button class="btn" onclick="resetDtdFilters()" style="white-space:nowrap;flex-shrink:0;background:var(--cd);border:1px solid var(--bd);color:var(--tx);font-weight:600">↺ Xóa lọc</button>
+        </div>
 
-    <div class="grid" style="margin-bottom:10px">
+        <div id="dtd-title"></div>
+        <div class="kp" id="dtd-kpi">
+            <div class="k"><span>Đang tải dữ liệu Doanh thu điểm...</span><b>...</b></div>
+        </div>
+
+        <div class="grid" style="margin-bottom:10px">
+            <div class="c">
+                <div class="t-h3">DOANH THU THEO BƯU ĐIỆN XÃ/PHƯỜNG <span class="lg" style="font-weight:normal;text-transform:none">(Doanh thu bán lẻ · bấm vào dòng để lọc nhanh)</span></div>
+                <div class="gdx-chart-scroll" id="dtd-bdx-chart"></div>
+            </div>
+            <div class="c">
+                <div class="t-h3">TOP 15 ĐIỂM BÁN DOANH THU CAO NHẤT</div>
+                <div class="gdx-chart-scroll" id="dtd-top-chart"></div>
+            </div>
+        </div>
+
         <div class="c">
-            <div class="t-h3">DOANH THU THEO BƯU ĐIỆN XÃ/PHƯỜNG <span class="lg" style="font-weight:normal;text-transform:none">(Doanh thu bán lẻ · bấm vào dòng để lọc nhanh)</span></div>
-            <div class="gdx-chart-scroll" id="dtd-bdx-chart"></div>
-        </div>
-        <div class="c">
-            <div class="t-h3">TOP 15 ĐIỂM BÁN DOANH THU CAO NHẤT</div>
-            <div class="gdx-chart-scroll" id="dtd-top-chart"></div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+                <div class="t-h3" style="margin:0">BÁO CÁO CHI TIẾT DOANH THU ĐIỂM BÁN</div>
+                <span class="lg" id="dtd-count-info"></span>
+            </div>
+            <div class="sc" id="dtd-table-wrap"></div>
         </div>
     </div>
 
-    <div class="c">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
-            <div class="t-h3" style="margin:0">BÁO CÁO CHI TIẾT DOANH THU ĐIỂM BÁN</div>
-            <span class="lg" id="dtd-count-info"></span>
+    <!-- PHẦN 2: TỒN KHO ĐIỂM (NHÚNG IFRAME tonkho.html) -->
+    <div id="tonkho-view" style="display:none">
+        <div class="studio-wrap">
+            <iframe id="tonkho-iframe" title="Báo cáo Tồn kho điểm bán"></iframe>
         </div>
-        <div class="sc" id="dtd-table-wrap"></div>
     </div>
 </div>
 
@@ -511,6 +538,7 @@ let DTD_Data = [], DTD_Filtered = [], DTD_NumCols = [], DTD_PrimaryCol = null, D
 let max_month_th = 0; 
 let latest_year = new Date().getFullYear();
 let studioLoaded = false;
+let tonkhoLoaded = false;
 
 window.t1Page = 0;
 window.t2Page = 0;
@@ -1019,6 +1047,19 @@ document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',
         $('studio-iframe').src = 'bieu-do.html';
     }
 }));
+
+// ==============================================
+// TAB 7: CHUYỂN ĐỔI DOANH THU ĐIỂM <-> TỒN KHO ĐIỂM
+// ==============================================
+function switchTab7Mode(mode) {
+    const isTk = (mode === 'tk');
+    $('dtd-view').style.display = isTk ? 'none' : 'block';
+    $('tonkho-view').style.display = isTk ? 'block' : 'none';
+    if (isTk && !tonkhoLoaded) {
+        tonkhoLoaded = true;
+        $('tonkho-iframe').src = 'tonkho.html';
+    }
+}
 
 // ==============================================
 // TAB 8: XỬ LÝ IFRAME bieu-do.html & ẨN THANH TÙY CHỌN
