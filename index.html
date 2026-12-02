@@ -1057,8 +1057,10 @@ $('fq').addEventListener('input', e => {
 });
 ['fg','fc','fn'].forEach(i=>$(i).addEventListener('input',all));
 
-document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
-    document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x==b));
+document.querySelectorAll('.tabs > button[data-t]').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs > button[data-t]').forEach(x=>x.classList.toggle('on',x==b));
+    $('tab7-btn').classList.remove('on');
+    $('tab7-dd').classList.remove('open');
     document.querySelectorAll('.v2').forEach(x=>x.classList.toggle('on',x.id=='p'+b.dataset.t));
     $('fb').style.display=(b.dataset.t=='5'||b.dataset.t=='6'||b.dataset.t=='7'||b.dataset.t=='8'||b.dataset.t=='9')?'none':'flex';
     if (b.dataset.t === '9' && !studioLoaded) {
@@ -1083,6 +1085,7 @@ function selectTab7(mode) {
     $('tab7-btn').innerText = isTk ? '7. Tồn kho điểm ▾' : '7. Doanh thu điểm ▾';
     $('tab7-opt-dt').classList.toggle('active', !isTk);
     $('tab7-opt-tk').classList.toggle('active', isTk);
+    if ($('tab7-mode')) $('tab7-mode').value = mode;
     $('dtd-view').style.display = isTk ? 'none' : 'block';
     $('tonkho-view').style.display = isTk ? 'block' : 'none';
 
@@ -1103,6 +1106,9 @@ document.addEventListener('click', (e) => {
 // ==============================================
 function switchTab7Mode(mode) {
     const isTk = (mode === 'tk');
+    $('tab7-btn').innerText = isTk ? '7. Tồn kho điểm ▾' : '7. Doanh thu điểm ▾';
+    $('tab7-opt-dt').classList.toggle('active', !isTk);
+    $('tab7-opt-tk').classList.toggle('active', isTk);
     $('dtd-view').style.display = isTk ? 'none' : 'block';
     $('tonkho-view').style.display = isTk ? 'block' : 'none';
     if (isTk && !tonkhoLoaded) {
