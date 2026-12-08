@@ -15,7 +15,7 @@ h1{font-size:19px;margin:0 0 2px;font-weight:700;color:var(--tx)}
 /* THANH BỘ LỌC TRÊN 1 HÀNG */
 #ncc-bar.bar{
     display:grid !important;
-    grid-template-columns:minmax(230px,2.1fr) minmax(120px,0.85fr) minmax(165px,1.2fr) minmax(175px,1.25fr) auto auto !important;
+    grid-template-columns:minmax(240px,2.2fr) minmax(125px,0.9fr) minmax(170px,1.25fr) minmax(180px,1.3fr) auto !important;
     gap:8px !important;
     align-items:center !important;
     background:var(--cd);border:1px solid var(--bd);border-radius:10px;
@@ -49,8 +49,6 @@ select:focus,input[type="search"]:focus{border-color:var(--ac)}
 }
 .btn:hover{border-color:var(--ac)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn-excel{background:var(--g);color:#fff;border-color:var(--g)}
-.btn-excel:hover{opacity:.92;border-color:var(--g)}
 
 /* KPI & CARDS */
 .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px}
@@ -176,7 +174,6 @@ mark.kw-hl{background:rgba(243,156,18,0.35);color:inherit;padding:0 2px;border-r
         <select id="f-ncc" onchange="onFilterChange()"><option value="">Tất cả NCC</option></select>
     </label>
     <button type="button" class="btn" onclick="resetFilters()">↺ Xóa lọc</button>
-    <button type="button" class="btn btn-excel" id="btn-export" onclick="exportExcel()" disabled>⬇ Xuất Excel</button>
 </div>
 
 <div id="ncc-loading">
@@ -431,7 +428,6 @@ async function loadData() {
         populateDropdowns();
         $('ncc-loading').style.display = 'none';
         $('ncc-main').style.display = 'block';
-        $('btn-export').disabled = false;
         applyFilters();
     } catch (err) {
         console.error(err);
@@ -814,36 +810,6 @@ function renderTable() {
             <button type="button" class="btn" onclick="changePage(1)" ${currentPage >= maxP ? 'disabled' : ''}>Sau ▶</button>
         </div>
     `;
-}
-
-function exportExcel() {
-    if (!filteredIdx.length) return;
-    const csvEsc = v => {
-        const s = (v === undefined || v === null) ? '' : String(v);
-        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-    };
-    const header = ['Tuần', 'Đơn vị', 'Nhà cung cấp SP', 'Sản phẩm', 'Số lượng', 'Doanh số'];
-    const chunks = ['\uFEFF' + header.map(csvEsc).join(',') + '\r\n'];
-    for (let k = 0; k < filteredIdx.length; k++) {
-        const i = filteredIdx[k];
-        chunks.push([
-            dictTuan[colTuan[i]],
-            dictDonVi[colDonVi[i]],
-            dictNcc[colNcc[i]],
-            dictSp[colSp[i]],
-            colSoLuong[i],
-            colDoanhSo[i]
-        ].map(csvEsc).join(',') + '\r\n');
-    }
-    const blob = new Blob(chunks, { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Doanh_thu_NCC_${new Date().toISOString().slice(0,10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
 }
 
 loadData();
