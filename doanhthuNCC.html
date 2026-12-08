@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Báo cáo Doanh số theo Nhà cung cấp (NCC) &amp; Sản phẩm</title>
+<style>
+:root{--bg:#f4f5f7;--cd:#fff;--tx:#1b2430;--mu:#6b7686;--bd:#e2e6ec;--ac:#1f5fbf;--g:#2e9e5b;--a:#e0a12b;--r:#d64545;--pu:#8e44ad}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--cd:#1b222b;--tx:#e8ecf1;--mu:#93a0b1;--bd:#2b3441;--ac:#5b9bff;--g:#43b978;--a:#e8b34a;--r:#ef6a6a;--pu:#b372cc}}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1360px;background:var(--bg);color:var(--tx);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:14px 16px}
+h1{font-size:19px;margin:0 0 2px;font-weight:700;color:var(--tx)}
+.sub{color:var(--mu);font-size:12px;margin:0 0 10px}
+
+/* THANH BỘ LỌC TRÊN 1 HÀNG */
+#ncc-bar.bar{
+    display:grid !important;
+    grid-template-columns:minmax(230px,2.1fr) minmax(120px,0.85fr) minmax(165px,1.2fr) minmax(175px,1.25fr) auto auto !important;
+    gap:8px !important;
+    align-items:center !important;
+    background:var(--cd);border:1px solid var(--bd);border-radius:10px;
+    padding:8px 10px !important;margin-bottom:10px;overflow-x:auto !important;
+}
+#ncc-bar label{
+    font-size:12px !important;color:var(--mu);display:flex !important;gap:5px !important;
+    align-items:center !important;white-space:nowrap !important;min-width:0 !important;width:100% !important;
+}
+#ncc-bar label.grow{min-width:220px !important}
+select,input[type="search"]{
+    background:var(--bg);color:var(--tx);border:1px solid var(--bd);
+    border-radius:6px;padding:5px 8px;font:inherit;font-size:12.5px;outline:none;
+}
+#ncc-bar #f-q{
+    flex:1 1 auto !important;width:100% !important;min-width:150px !important;max-width:none !important;
+    padding:5px 9px !important;font-size:12.5px !important;
+}
+#ncc-bar select{
+    flex:1 1 auto !important;width:100% !important;min-width:85px !important;max-width:none !important;
+    padding:5px 6px !important;font-size:12.5px !important;text-overflow:ellipsis;
+}
+#ncc-bar button{
+    white-space:nowrap !important;flex-shrink:0 !important;padding:5px 10px !important;font-size:12.5px !important;
+}
+select:focus,input[type="search"]:focus{border-color:var(--ac)}
+.btn{
+    background:var(--cd);color:var(--tx);border:1px solid var(--bd);
+    border-radius:6px;padding:5px 10px;font:inherit;font-size:12.5px;
+    font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;
+}
+.btn:hover{border-color:var(--ac)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-excel{background:var(--g);color:#fff;border-color:var(--g)}
+.btn-excel:hover{opacity:.92;border-color:var(--g)}
+
+/* KPI & CARDS */
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px}
+.k{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.k span{display:block;font-size:12px;color:var(--mu);margin-bottom:2px}
+.k b{display:block;font-size:18px;color:var(--tx)}
+.k small{font-size:11.5px;color:var(--mu);font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-bottom:10px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;min-width:0}
+.t-h3{text-transform:uppercase;color:var(--tx);font-size:12.5px;margin:0 0 10px;font-weight:700}
+.lg{color:var(--mu);font-size:12px}
+
+/* BIỂU ĐỒ THANH */
+.chart-scroll{max-height:270px;overflow-y:auto;padding-right:4px}
+.row{display:grid;grid-template-columns:165px 1fr 82px;gap:6px;align-items:center;margin:2px 0;padding:3px 4px;border-radius:4px;font-size:12px;cursor:pointer}
+.row:hover{background:var(--bg)}
+.row.sel{background:rgba(31,95,191,0.12);outline:1px solid var(--ac)}
+.row.week-row{grid-template-columns:72px 1fr 88px}
+.n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t{position:relative;height:10px;background:var(--bg);border-radius:3px;overflow:hidden}
+.t i{display:block;height:100%;border-radius:3px}
+.v{text-align:right;font-weight:600;white-space:nowrap}
+
+/* BẢNG DỮ LIỆU */
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:600;white-space:nowrap;position:sticky;top:0;user-select:none}
+th.sortable{cursor:pointer}
+th.sortable:hover{color:var(--ac)}
+th.rgt,td.rgt{text-align:right;white-space:nowrap}
+th.num,td.num{text-align:center;width:42px}
+tbody tr:hover{background:var(--bg)}
+.badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;background:rgba(31,95,191,0.1);color:var(--ac);font-weight:600;white-space:nowrap}
+.badge-wk{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:rgba(46,158,91,0.12);color:var(--g);font-weight:600;white-space:nowrap}
+.stitle{
+    background:rgba(243,156,18,0.08);border:1px solid rgba(243,156,18,0.25);
+    border-left:4px solid #f39c12;padding:5px 12px;border-radius:8px;
+    display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-size:13px;
+}
+
+/* MÀN HÌNH CHỜ TẢI DỮ LIỆU */
+#ncc-loading{
+    background:var(--cd);border:1px solid var(--bd);border-radius:12px;
+    padding:44px 24px;text-align:center;color:var(--tx);margin-bottom:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.05);
+}
+.ncc-loading-text{
+    font-size:18px;font-weight:700;color:var(--ac);letter-spacing:0.2px;
+}
+.ncc-progress-wrap{
+    width:100%;max-width:440px;height:10px;background:var(--bg);
+    border-radius:999px;overflow:hidden;border:1px solid var(--bd);position:relative;
+}
+.ncc-progress-bar{
+    position:absolute;top:0;left:0;height:100%;width:40%;
+    border-radius:999px;
+    background:linear-gradient(90deg, var(--ac), #4da3ff, var(--g));
+    animation:ncc-slide 1.35s ease-in-out infinite;
+}
+@keyframes ncc-slide{
+    0%{left:-42%;width:38%}
+    50%{left:32%;width:52%}
+    100%{left:102%;width:38%}
+}
+.err-box{color:var(--r);font-weight:600;font-size:15px}
+</style>
+</head>
+<body>
+
+<h1>Báo cáo Doanh số theo Nhà cung cấp (NCC) &amp; Sản phẩm</h1>
+<div class="sub" id="ncc-sub">Đang đồng bộ dữ liệu doanh số NCC tự động... · Đơn vị tính: đồng (biểu đồ: triệu đồng) · ThanhDD - Phòng TCBL</div>
+
+<!-- THANH BỘ LỌC TRÊN 1 HÀNG -->
+<div class="bar" id="ncc-bar">
+    <label class="grow">Tìm nhanh
+        <input type="search" id="f-q" placeholder="Tìm Đơn vị, Nhà cung cấp SP, Sản phẩm, Tuần..." oninput="onSearchInput()">
+    </label>
+    <label>Tuần
+        <select id="f-tuan" onchange="onFilterChange()"><option value="">Tất cả Tuần</option></select>
+    </label>
+    <label>Đơn vị
+        <select id="f-donvi" onchange="onDonViChange()"><option value="">Tất cả Đơn vị</option></select>
+    </label>
+    <label>NCC
+        <select id="f-ncc" onchange="onFilterChange()"><option value="">Tất cả NCC</option></select>
+    </label>
+    <button type="button" class="btn" onclick="resetFilters()">↺ Xóa lọc</button>
+    <button type="button" class="btn btn-excel" id="btn-export" onclick="exportExcel()" disabled>⬇ Xuất Excel</button>
+</div>
+
+<div id="ncc-loading">
+    <div class="ncc-loading-text">Đang tải dữ liệu doanh thu NCC từ hệ thống, vui lòng chờ trong giây lát...</div>
+    <div class="ncc-progress-wrap"><div class="ncc-progress-bar"></div></div>
+</div>
+
+<div id="ncc-main" style="display:none">
+    <div id="ncc-title"></div>
+    <div class="kp" id="ncc-kpi"></div>
+
+    <div class="grid">
+        <div class="c">
+            <div class="t-h3">DOANH SỐ THEO TUẦN <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="chart-scroll" id="chart-tuan"></div>
+        </div>
+        <div class="c">
+            <div class="t-h3">TOP 20 NHÀ CUNG CẤP (NCC) DOANH SỐ CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="chart-scroll" id="chart-ncc"></div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="c">
+            <div class="t-h3">TOP 20 ĐƠN VỊ DOANH SỐ CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="chart-scroll" id="chart-donvi"></div>
+        </div>
+        <div class="c">
+            <div class="t-h3">TOP 20 SẢN PHẨM DOANH SỐ CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để tìm nhanh)</span></div>
+            <div class="chart-scroll" id="chart-sp"></div>
+        </div>
+    </div>
+
+    <div class="c">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <div class="t-h3" style="margin:0">BẢNG CHI TIẾT DOANH SỐ THEO ĐƠN VỊ – NCC – SẢN PHẨM</div>
+            <span class="lg" id="ncc-count-info"></span>
+        </div>
+        <div class="sc" id="ncc-table-wrap"></div>
+    </div>
+</div>
+
+<script>
+// ==============================================
+// CẤU HÌNH NGUỒN DỮ LIỆU GOOGLE SHEETS (gid=115059042)
+// ==============================================
+const PUB_ID   = "2PACX-1vT-LfkSF4Fv_sciSYb2x8ago4RV4KZbFME3THadp55MST_OOSAMqMAl1FPpEmLJeKclGm5Cnc7_Fm2X";
+const SHEET_ID = "1ESP0-5oPKAfy79OPNwk3z88JbEJSa8L3cWp1hvJ_md8";
+const GID      = "115059042";
+
+const DATA_SOURCES = [
+    { url: `https://docs.google.com/spreadsheets/d/e/${PUB_ID}/pub?gid=${GID}&single=true&output=tsv`, isTsv: true },
+    { url: `https://docs.google.com/spreadsheets/d/e/${PUB_ID}/pub?gid=${GID}&single=true&output=csv`, isTsv: false },
+    { url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=tsv&gid=${GID}`, isTsv: true },
+    { url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${GID}`, isTsv: false }
+];
+
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString('vi-VN');
+const fmtTr = n => Math.round(n / 1e6).toLocaleString('vi-VN');
+const esc = s => (s || '').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const stripVN = s => (s || '').toString().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+
+function parseNum(str) {
+    if (!str) return 0;
+    let s = str.trim();
+    if (!s || s === '-' || s === '#N/A' || s === '#VALUE!' || s === '#REF!') return 0;
+    s = s.replace(/[^\d.,-]/g, '');
+    if (s.includes(',') && s.includes('.')) {
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+        else s = s.replace(/,/g, '');
+    } else if (s.includes(',')) {
+        const parts = s.split(',');
+        if (parts.length === 2 && parts[1].length <= 2) s = s.replace(',', '.');
+        else s = s.replace(/,/g, '');
+    } else if (s.includes('.')) {
+        const parts = s.split('.');
+        if (parts.length > 2 || (parts.length === 2 && parts[1].length === 3)) {
+            s = s.replace(/\./g, '');
+        }
+    }
+    const v = parseFloat(s);
+    return isFinite(v) ? v : 0;
+}
+
+function cleanText(s) {
+    if (!s) return '';
+    const t = s.trim();
+    return (t === '#N/A' || t === '#REF!' || t === '#VALUE!') ? '' : t;
+}
+
+// 1. Làm sạch Đơn vị: bỏ mã đơn vị phía trước (VD: "14 - Bưu điện Trung tâm Từ Liêm" -> "Bưu điện Trung tâm Từ Liêm")
+function cleanDonVi(s) {
+    const t = cleanText(s);
+    if (!t) return '';
+    return t.replace(/^\s*[A-Za-z0-9._]+\s*[-–—]\s*/, '').trim();
+}
+
+// 2. Làm sạch Nhà cung cấp SP: bỏ mã NCC phía trước (VD: "03PHTSNA - 00TCT - Thủy sản Nghệ An" -> "Thủy sản Nghệ An", "14THP - Công ty Thực phẩm THP" -> "Công ty Thực phẩm THP")
+function cleanNCC(s) {
+    let t = cleanText(s);
+    if (!t) return '';
+    // Bỏ mã NCC đầu tiên (chữ không dấu/số + " - ")
+    t = t.replace(/^\s*[A-Za-z0-9._]+\s*[-–—]\s+/, '').trim();
+    // Nếu còn mã cấp/đơn vị phụ phía trước (VD: "00TCT - " hoặc "PHBC TW - "), bỏ tiếp
+    t = t.replace(/^(?:[A-Z0-9]{2,12}|PHBC\s*TW)\s*[-–—]\s+/, '').trim();
+    return t;
+}
+
+// 3. Làm sạch Sản phẩm: bỏ mã sản phẩm phía trước (VD: "MNACBO01 -Combo 1..." -> "Combo 1...", "100881910 -RAID..." -> "RAID...")
+function cleanSanPham(s) {
+    const t = cleanText(s);
+    if (!t) return '';
+    return t.replace(/^\s*[A-Za-z0-9._]+\s*[-–—]\s*/, '').trim();
+}
+
+// 4. Chuẩn hóa Tuần: chỉ thể hiện "Tuần 1", "Tuần 2", "Tuần 3"...
+function formatTuan(s) {
+    const t = cleanText(s);
+    if (!t) return { label: '', num: 0 };
+    const m = t.match(/tu[aầ]n[_\s-]*0*(\d+)/i) || t.match(/^0*(\d+)$/);
+    if (m) {
+        const num = parseInt(m[1], 10);
+        return { label: `Tuần ${num}`, num };
+    }
+    return { label: t, num: 0 };
+}
+
+// Lưu trữ tối ưu bộ nhớ cho hàng trăm nghìn dòng bằng String Interning + TypedArrays
+const dictTuan = [], mapTuan = new Map(), tuanNumMap = new Map();
+const dictDonVi = [], mapDonVi = new Map();
+const dictNcc = [], mapNcc = new Map();
+const dictSp = [], mapSp = new Map();
+
+function intern(val, arr, map) {
+    const k = val || '';
+    let id = map.get(k);
+    if (id === undefined) {
+        id = arr.length;
+        arr.push(k);
+        map.set(k, id);
+    }
+    return id;
+}
+
+let ROW_COUNT = 0;
+let colTuan, colTuanNum, colDonVi, colNcc, colSp;
+let colSoLuong, colDoanhSo;
+
+let filteredIdx = [];
+let currentPage = 0;
+let sortField = 'doanhso'; // 'doanhso' | 'soluong' | 'tuan'
+let sortDir = -1;          // -1: giảm dần, 1: tăng dần
+let searchTimer = null;
+
+function parseCSVLine(line) {
+    const out = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+        } else if (ch === ',' && !inQ) {
+            out.push(cur); cur = '';
+        } else {
+            cur += ch;
+        }
+    }
+    out.push(cur);
+    return out;
+}
+
+async function fetchSheetData() {
+    const ts = Date.now();
+    for (const src of DATA_SOURCES) {
+        try {
+            const sep = src.url.includes('?') ? '&' : '?';
+            const res = await fetch(src.url + sep + '_t=' + ts);
+            if (!res.ok) continue;
+            const txt = await res.text();
+            if (txt && !txt.trim().startsWith('<!DOCTYPE') && !txt.trim().startsWith('<html')) {
+                return { text: txt, isTsv: src.isTsv };
+            }
+        } catch (e) {}
+    }
+    throw new Error('NO_ACCESS');
+}
+
+async function loadData() {
+    try {
+        const { text, isTsv } = await fetchSheetData();
+        const lines = text.split(/\r?\n/);
+        if (lines.length < 2) throw new Error('EMPTY');
+
+        const headerCols = (isTsv ? lines[0].split('\t') : parseCSVLine(lines[0])).map(h => stripVN(h));
+        const findCol = (predicate, fallback) => {
+            const idx = headerCols.findIndex(predicate);
+            return idx >= 0 ? idx : fallback;
+        };
+
+        const iTuan    = findCol(h => h === 'tuan' || h.includes('tuan'), 0);
+        const iDonVi   = findCol(h => h === 'don vi' || (h.includes('don vi') && !h.includes('tinh') && !h.includes('gia')), 2);
+        const iNcc     = findCol(h => h.includes('nha cung cap') || h === 'ncc', 3);
+        const iSp      = findCol(h => h === 'san pham' || h.includes('san pham'), 4);
+        const iSoLuong = findCol(h => h === 'so luong' || h.includes('so luong'), 7);
+        const iDoanhSo = findCol(h => h === 'doanh so' || h.includes('doanh so'), 8);
+
+        const maxN = lines.length - 1;
+        colTuan    = new Uint16Array(maxN);
+        colTuanNum = new Uint16Array(maxN);
+        colDonVi   = new Uint16Array(maxN);
+        colNcc     = new Uint16Array(maxN);
+        colSp      = new Uint32Array(maxN);
+        colSoLuong = new Float64Array(maxN);
+        colDoanhSo = new Float64Array(maxN);
+
+        let n = 0;
+        for (let i = 1; i < lines.length; i++) {
+            const raw = lines[i];
+            if (!raw) continue;
+            const c = isTsv ? raw.split('\t') : parseCSVLine(raw);
+            if (c.length < 5) continue;
+
+            const donVi = cleanDonVi(c[iDonVi]);
+            const ncc   = cleanNCC(c[iNcc]);
+            const sp    = cleanSanPham(c[iSp]);
+            const tuanObj = formatTuan(c[iTuan]);
+
+            if (!donVi && !ncc && !sp) continue;
+
+            const tId = intern(tuanObj.label || 'Chưa rõ', dictTuan, mapTuan);
+            if (tuanObj.label) tuanNumMap.set(tuanObj.label, tuanObj.num);
+
+            colTuan[n]    = tId;
+            colTuanNum[n] = tuanObj.num;
+            colDonVi[n]   = intern(donVi || 'Chưa rõ đơn vị', dictDonVi, mapDonVi);
+            colNcc[n]     = intern(ncc || 'Chưa rõ NCC', dictNcc, mapNcc);
+            colSp[n]      = intern(sp || 'Chưa rõ sản phẩm', dictSp, mapSp);
+            colSoLuong[n] = parseNum(c[iSoLuong]);
+            colDoanhSo[n] = parseNum(c[iDoanhSo]);
+            n++;
+        }
+
+        ROW_COUNT = n;
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('vi-VN') + ' ngày ' + now.toLocaleDateString('vi-VN');
+        $('ncc-sub').innerText = `Dữ liệu doanh số NCC đồng bộ tự động (${fmt(ROW_COUNT)} dòng · cập nhật lúc ${timeStr}) · Đơn vị tính: đồng (biểu đồ: triệu đồng) · ThanhDD - Phòng TCBL`;
+
+        populateDropdowns();
+        $('ncc-loading').style.display = 'none';
+        $('ncc-main').style.display = 'block';
+        $('btn-export').disabled = false;
+        applyFilters();
+    } catch (err) {
+        console.error(err);
+        $('ncc-loading').innerHTML = `
+            <div class="err-box">Không thể tải dữ liệu Doanh thu NCC từ Google Sheets!</div>
+            <div class="lg" style="margin-top:6px">
+                Vui lòng kiểm tra kết nối mạng hoặc quyền xuất bản lên web của tab <code>gid=${GID}</code>, sau đó tải lại trang.
+            </div>
+        `;
+    }
+}
+
+function populateDropdowns() {
+    // Tuần sắp xếp theo số thứ tự tuần (Tuần 1, Tuần 2, Tuần 3...)
+    const tuans = [...dictTuan].filter(Boolean).sort((a, b) => {
+        const na = tuanNumMap.get(a) || 0;
+        const nb = tuanNumMap.get(b) || 0;
+        return na !== nb ? na - nb : a.localeCompare(b, 'vi');
+    });
+    const tuanSel = $('f-tuan');
+    tuanSel.innerHTML = '<option value="">Tất cả Tuần</option>' + tuans.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+
+    // Đơn vị
+    const donVis = [...dictDonVi].filter(Boolean).sort((a, b) => a.localeCompare(b, 'vi'));
+    const dvSel = $('f-donvi');
+    dvSel.innerHTML = '<option value="">Tất cả Đơn vị</option>' + donVis.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+
+    updateNccOptions();
+}
+
+function updateNccOptions() {
+    const fDv = $('f-donvi').value;
+    const dvId = fDv ? mapDonVi.get(fDv) : -1;
+    const cur = $('f-ncc').value;
+    const set = new Set();
+    for (let i = 0; i < ROW_COUNT; i++) {
+        if (dvId >= 0 && colDonVi[i] !== dvId) continue;
+        const ncc = dictNcc[colNcc[i]];
+        if (ncc) set.add(ncc);
+    }
+    const sorted = [...set].sort((a, b) => a.localeCompare(b, 'vi'));
+    const nccSel = $('f-ncc');
+    nccSel.innerHTML = '<option value="">Tất cả NCC</option>' + sorted.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    if (cur && sorted.includes(cur)) nccSel.value = cur;
+}
+
+function onDonViChange() {
+    updateNccOptions();
+    currentPage = 0;
+    applyFilters();
+}
+
+function onFilterChange() {
+    currentPage = 0;
+    applyFilters();
+}
+
+function onSearchInput() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+        currentPage = 0;
+        applyFilters();
+    }, 220);
+}
+
+function resetFilters() {
+    $('f-q').value = '';
+    $('f-tuan').value = '';
+    $('f-donvi').value = '';
+    updateNccOptions();
+    $('f-ncc').value = '';
+    currentPage = 0;
+    applyFilters();
+}
+
+window.pickTuan = function(name) {
+    $('f-tuan').value = ($('f-tuan').value === name) ? '' : name;
+    onFilterChange();
+};
+
+window.pickDonVi = function(name) {
+    $('f-donvi').value = ($('f-donvi').value === name) ? '' : name;
+    onDonViChange();
+};
+
+window.pickNcc = function(name) {
+    $('f-ncc').value = ($('f-ncc').value === name) ? '' : name;
+    onFilterChange();
+};
+
+window.pickSp = function(name) {
+    const inp = $('f-q');
+    inp.value = (inp.value.trim() === name) ? '' : name;
+    onFilterChange();
+};
+
+window.toggleSort = function(field) {
+    if (sortField === field) {
+        sortDir = -sortDir;
+    } else {
+        sortField = field;
+        sortDir = (field === 'tuan') ? 1 : -1;
+    }
+    sortFiltered();
+    currentPage = 0;
+    renderTable();
+};
+
+function sortFiltered() {
+    if (sortField === 'soluong') {
+        filteredIdx.sort((a, b) => (colSoLuong[a] - colSoLuong[b]) * sortDir);
+    } else if (sortField === 'tuan') {
+        filteredIdx.sort((a, b) => {
+            const diff = (colTuanNum[a] - colTuanNum[b]) * sortDir;
+            return diff !== 0 ? diff : (colDoanhSo[b] - colDoanhSo[a]);
+        });
+    } else {
+        filteredIdx.sort((a, b) => (colDoanhSo[a] - colDoanhSo[b]) * sortDir);
+    }
+}
+
+function applyFilters() {
+    const rawQ = $('f-q').value.trim();
+    const normQ = stripVN(rawQ);
+    const fTuan  = $('f-tuan').value;
+    const fDonVi = $('f-donvi').value;
+    const fNcc   = $('f-ncc').value;
+
+    const tId  = fTuan  ? mapTuan.get(fTuan)   : -1;
+    const dvId = fDonVi ? mapDonVi.get(fDonVi) : -1;
+    const nId  = fNcc   ? mapNcc.get(fNcc)     : -1;
+
+    filteredIdx = [];
+    let sumDoanhSo = 0, sumSoLuong = 0;
+    const dvSet = new Set();
+    const nccSet = new Set();
+    const spSet = new Set();
+
+    const tuanSum  = new Float64Array(dictTuan.length);
+    const nccSum   = new Float64Array(dictNcc.length);
+    const donViSum = new Float64Array(dictDonVi.length);
+    const spSum    = new Float64Array(dictSp.length);
+
+    for (let i = 0; i < ROW_COUNT; i++) {
+        if (tId  >= 0 && colTuan[i]  !== tId)  continue;
+        if (dvId >= 0 && colDonVi[i] !== dvId) continue;
+        if (nId  >= 0 && colNcc[i]   !== nId)  continue;
+
+        if (normQ) {
+            const hay = stripVN(
+                dictTuan[colTuan[i]] + ' ' +
+                dictDonVi[colDonVi[i]] + ' ' +
+                dictNcc[colNcc[i]] + ' ' +
+                dictSp[colSp[i]]
+            );
+            if (!hay.includes(normQ)) continue;
+        }
+
+        filteredIdx.push(i);
+        const ds = colDoanhSo[i];
+        sumDoanhSo += ds;
+        sumSoLuong += colSoLuong[i];
+
+        dvSet.add(colDonVi[i]);
+        nccSet.add(colNcc[i]);
+        spSet.add(colSp[i]);
+
+        tuanSum[colTuan[i]]   += ds;
+        nccSum[colNcc[i]]     += ds;
+        donViSum[colDonVi[i]] += ds;
+        spSum[colSp[i]]       += ds;
+    }
+
+    // Tiêu đề trạng thái
+    const parts = [];
+    parts.push(fDonVi ? `Đơn vị: ${esc(fDonVi)}` : 'Toàn mạng lưới');
+    if (fNcc) parts.push(`NCC: ${esc(fNcc)}`);
+    if (fTuan) parts.push(esc(fTuan));
+    if (rawQ) parts.push(`Từ khóa: "${esc(rawQ)}"`);
+    $('ncc-title').innerHTML = `<div class="stitle"><span style="color:var(--mu);font-size:10px">●</span> <span style="color:var(--mu)">Đang xem:</span> <b>${parts.join(' · ')}</b></div>`;
+
+    // KPI
+    const kpis = [
+        ['Tổng doanh số', `<span style="color:var(--ac)">${fmtTr(sumDoanhSo)} tr</span>`, `${fmt(sumDoanhSo)} đ`],
+        ['Tổng số lượng bán', fmt(sumSoLuong), `${fmt(filteredIdx.length)} dòng phát sinh`],
+        ['Số đơn vị phát sinh', fmt(dvSet.size), 'Đơn vị trên mạng lưới'],
+        ['Số nhà cung cấp (NCC)', fmt(nccSet.size), 'NCC có doanh số'],
+        ['Số mặt hàng (Sản phẩm)', fmt(spSet.size), 'Sản phẩm phát sinh']
+    ];
+    $('ncc-kpi').innerHTML = kpis.map(([l, v, s]) => `<div class="k"><span>${l}</span><b>${v}</b><small>${s}</small></div>`).join('');
+
+    // 1. Biểu đồ Doanh số theo Tuần
+    const tuanList = [];
+    for (let k = 0; k < dictTuan.length; k++) {
+        if (tuanSum[k] !== 0) tuanList.push([dictTuan[k], tuanSum[k], tuanNumMap.get(dictTuan[k]) || 0]);
+    }
+    tuanList.sort((a, b) => a[2] - b[2]);
+    const maxTuan = tuanList.length ? Math.max(...tuanList.map(x => Math.abs(x[1])), 1) : 1;
+    $('chart-tuan').innerHTML = tuanList.length ? tuanList.map(([name, val]) => `
+        <div class="row week-row${fTuan === name ? ' sel' : ''}" onclick="pickTuan('${name.replace(/'/g, "\\'")}')">
+            <span class="n" title="${esc(name)}"><b>${esc(name)}</b></span>
+            <div class="t"><i style="width:${Math.max(0, (val / maxTuan) * 100)}%;background:${fTuan === name ? 'var(--g)' : 'var(--ac)'}"></i></div>
+            <span class="v">${fmtTr(val)}</span>
+        </div>
+    `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
+
+    // 2. Biểu đồ Top 20 NCC
+    const nccList = [];
+    for (let k = 0; k < dictNcc.length; k++) {
+        if (nccSum[k] !== 0) nccList.push([dictNcc[k], nccSum[k]]);
+    }
+    nccList.sort((a, b) => b[1] - a[1]);
+    const topNcc = nccList.slice(0, 20);
+    const maxNcc = topNcc.length ? Math.max(topNcc[0][1], 1) : 1;
+    $('chart-ncc').innerHTML = topNcc.length ? topNcc.map(([name, val]) => `
+        <div class="row${fNcc === name ? ' sel' : ''}" onclick="pickNcc('${name.replace(/'/g, "\\'")}')">
+            <span class="n" title="${esc(name)}">${esc(name)}</span>
+            <div class="t"><i style="width:${Math.max(0, (val / maxNcc) * 100)}%;background:${fNcc === name ? 'var(--g)' : 'var(--a)'}"></i></div>
+            <span class="v">${fmtTr(val)}</span>
+        </div>
+    `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
+
+    // 3. Biểu đồ Top 20 Đơn vị
+    const dvList = [];
+    for (let k = 0; k < dictDonVi.length; k++) {
+        if (donViSum[k] !== 0) dvList.push([dictDonVi[k], donViSum[k]]);
+    }
+    dvList.sort((a, b) => b[1] - a[1]);
+    const topDv = dvList.slice(0, 20);
+    const maxDv = topDv.length ? Math.max(topDv[0][1], 1) : 1;
+    $('chart-donvi').innerHTML = topDv.length ? topDv.map(([name, val]) => `
+        <div class="row${fDonVi === name ? ' sel' : ''}" onclick="pickDonVi('${name.replace(/'/g, "\\'")}')">
+            <span class="n" title="${esc(name)}">${esc(name)}</span>
+            <div class="t"><i style="width:${Math.max(0, (val / maxDv) * 100)}%;background:${fDonVi === name ? 'var(--g)' : 'var(--ac)'}"></i></div>
+            <span class="v">${fmtTr(val)}</span>
+        </div>
+    `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
+
+    // 4. Biểu đồ Top 20 Sản phẩm
+    const spList = [];
+    for (let k = 0; k < dictSp.length; k++) {
+        if (spSum[k] !== 0) spList.push([dictSp[k], spSum[k]]);
+    }
+    spList.sort((a, b) => b[1] - a[1]);
+    const topSp = spList.slice(0, 20);
+    const maxSp = topSp.length ? Math.max(topSp[0][1], 1) : 1;
+    $('chart-sp').innerHTML = topSp.length ? topSp.map(([name, val]) => `
+        <div class="row${rawQ === name ? ' sel' : ''}" onclick="pickSp('${name.replace(/'/g, "\\'")}')">
+            <span class="n" title="${esc(name)}">${esc(name)}</span>
+            <div class="t"><i style="width:${Math.max(0, (val / maxSp) * 100)}%;background:var(--g)"></i></div>
+            <span class="v">${fmtTr(val)}</span>
+        </div>
+    `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
+
+    sortFiltered();
+    renderTable();
+}
+
+window.changePage = function(dir) {
+    currentPage += dir;
+    renderTable();
+};
+
+function renderTable() {
+    const limit = 50;
+    const total = filteredIdx.length;
+    const maxP = Math.max(0, Math.ceil(total / limit) - 1);
+    if (currentPage < 0) currentPage = 0;
+    if (currentPage > maxP) currentPage = maxP;
+
+    const start = currentPage * limit;
+    const slice = filteredIdx.slice(start, start + limit);
+
+    $('ncc-count-info').innerText = total
+        ? `Hiển thị ${fmt(start + 1)}–${fmt(Math.min(start + slice.length, total))} trong tổng số ${fmt(total)} dòng`
+        : 'Không tìm thấy kết quả phù hợp';
+
+    if (!slice.length) {
+        $('ncc-table-wrap').innerHTML = `<div class="lg" style="padding:18px 0;text-align:center">Không có dòng dữ liệu nào khớp với bộ lọc hiện tại.</div>`;
+        return;
+    }
+
+    const arrow = (f) => sortField === f ? (sortDir === -1 ? ' ▾' : ' ▴') : '';
+
+    const rowsHtml = slice.map((idx, k) => `<tr>
+        <td class="num">${start + k + 1}</td>
+        <td style="white-space:nowrap"><span class="badge-wk">${esc(dictTuan[colTuan[idx]])}</span></td>
+        <td><span class="badge">${esc(dictDonVi[colDonVi[idx]])}</span></td>
+        <td>${esc(dictNcc[colNcc[idx]])}</td>
+        <td>${esc(dictSp[colSp[idx]])}</td>
+        <td class="rgt"><b>${fmt(colSoLuong[idx])}</b></td>
+        <td class="rgt"><b style="color:var(--ac)">${fmt(colDoanhSo[idx])}</b></td>
+    </tr>`).join('');
+
+    $('ncc-table-wrap').innerHTML = `
+        <table>
+            <thead>
+                <tr>
+                    <th class="num">#</th>
+                    <th class="sortable" onclick="toggleSort('tuan')">Tuần${arrow('tuan')}</th>
+                    <th>Đơn vị</th>
+                    <th>Nhà cung cấp SP</th>
+                    <th>Sản phẩm</th>
+                    <th class="rgt sortable" onclick="toggleSort('soluong')">Số lượng${arrow('soluong')}</th>
+                    <th class="rgt sortable" onclick="toggleSort('doanhso')">Doanh số${arrow('doanhso')}</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <button type="button" class="btn" onclick="changePage(-1)" ${currentPage === 0 ? 'disabled' : ''}>◀ Trước</button>
+            <span class="lg">Trang ${fmt(currentPage + 1)} / ${fmt(maxP + 1)}</span>
+            <button type="button" class="btn" onclick="changePage(1)" ${currentPage >= maxP ? 'disabled' : ''}>Sau ▶</button>
+        </div>
+    `;
+}
+
+function exportExcel() {
+    if (!filteredIdx.length) return;
+    const csvEsc = v => {
+        const s = (v === undefined || v === null) ? '' : String(v);
+        return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const header = ['Tuần', 'Đơn vị', 'Nhà cung cấp SP', 'Sản phẩm', 'Số lượng', 'Doanh số'];
+    const chunks = ['\uFEFF' + header.map(csvEsc).join(',') + '\r\n'];
+    for (let k = 0; k < filteredIdx.length; k++) {
+        const i = filteredIdx[k];
+        chunks.push([
+            dictTuan[colTuan[i]],
+            dictDonVi[colDonVi[i]],
+            dictNcc[colNcc[i]],
+            dictSp[colSp[i]],
+            colSoLuong[i],
+            colDoanhSo[i]
+        ].map(csvEsc).join(',') + '\r\n');
+    }
+    const blob = new Blob(chunks, { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Doanh_thu_NCC_${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+loadData();
+</script>
+</body>
+</html>
