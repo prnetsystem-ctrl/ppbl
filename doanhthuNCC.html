@@ -92,6 +92,42 @@ tbody tr:hover{background:var(--bg)}
     display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;font-size:13px;
 }
 
+/* HIGHLIGHT LỰA CHỌN TRONG BẢNG CHI TIẾT */
+.sel-bar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+    margin-bottom:10px;padding:7px 10px;border-radius:8px;
+    background:rgba(31,95,191,0.06);border:1px dashed rgba(31,95,191,0.35);
+}
+.sel-bar-lbl{font-size:12px;color:var(--mu);font-weight:600;margin-right:2px}
+.sel-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;
+    border:1px solid transparent;line-height:1.35;
+}
+.sel-pill button{
+    background:none;border:none;color:inherit;font-weight:700;
+    cursor:pointer;padding:0 2px;font-size:13px;line-height:1;opacity:0.75;
+}
+.sel-pill button:hover{opacity:1}
+.sel-pill.dv{background:rgba(31,95,191,0.14);color:var(--ac);border-color:rgba(31,95,191,0.35)}
+.sel-pill.ncc{background:rgba(224,161,43,0.18);color:#b7791f;border-color:rgba(224,161,43,0.45)}
+.sel-pill.sp{background:rgba(46,158,91,0.15);color:var(--g);border-color:rgba(46,158,91,0.4)}
+.sel-pill.wk{background:rgba(142,68,173,0.14);color:var(--pu);border-color:rgba(142,68,173,0.35)}
+@media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]) .sel-pill.ncc{color:#f2c15a}
+}
+th.th-hl{background:rgba(243,156,18,0.14) !important;color:var(--ac)}
+.cell-hl{
+    display:inline-block;padding:2px 7px;border-radius:6px;font-weight:700;
+    background:rgba(243,156,18,0.18);color:var(--tx);
+    border:1px solid rgba(243,156,18,0.45);
+}
+.cell-hl.dv{background:rgba(31,95,191,0.14);color:var(--ac);border-color:rgba(31,95,191,0.38)}
+.cell-hl.ncc{background:rgba(224,161,43,0.2);color:var(--tx);border-color:rgba(224,161,43,0.5)}
+.cell-hl.sp{background:rgba(46,158,91,0.16);color:var(--g);border-color:rgba(46,158,91,0.42)}
+.cell-hl.wk{background:rgba(142,68,173,0.15);color:var(--pu);border-color:rgba(142,68,173,0.38)}
+mark.kw-hl{background:rgba(243,156,18,0.35);color:inherit;padding:0 2px;border-radius:3px;font-weight:600}
+
 /* MÀN HÌNH CHỜ TẢI DỮ LIỆU */
 #ncc-loading{
     background:var(--cd);border:1px solid var(--bd);border-radius:12px;
@@ -158,7 +194,7 @@ tbody tr:hover{background:var(--bg)}
             <div class="chart-scroll" id="chart-tuan"></div>
         </div>
         <div class="c">
-            <div class="t-h3">TOP 20 NHÀ CUNG CẤP (NCC) DOANH SỐ CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
+            <div class="t-h3">TOP NHÀ CUNG CẤP (NCC) DOANH SỐ CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để lọc)</span></div>
             <div class="chart-scroll" id="chart-ncc"></div>
         </div>
     </div>
@@ -169,7 +205,7 @@ tbody tr:hover{background:var(--bg)}
             <div class="chart-scroll" id="chart-donvi"></div>
         </div>
         <div class="c">
-            <div class="t-h3">TOP 20 SẢN PHẨM DOANH SỐ CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để tìm nhanh)</span></div>
+            <div class="t-h3">TOP SẢN PHẨM DOANH SỐ CAO NHẤT <span class="lg" style="font-weight:400;text-transform:none">(triệu đồng · bấm để tìm nhanh)</span></div>
             <div class="chart-scroll" id="chart-sp"></div>
         </div>
     </div>
@@ -179,6 +215,7 @@ tbody tr:hover{background:var(--bg)}
             <div class="t-h3" style="margin:0">BẢNG CHI TIẾT DOANH SỐ THEO ĐƠN VỊ – NCC – SẢN PHẨM</div>
             <span class="lg" id="ncc-count-info"></span>
         </div>
+        <div id="ncc-sel-bar"></div>
         <div class="sc" id="ncc-table-wrap"></div>
     </div>
 </div>
@@ -294,6 +331,7 @@ let filteredIdx = [];
 let currentPage = 0;
 let sortField = 'doanhso'; // 'doanhso' | 'soluong' | 'tuan'
 let sortDir = -1;          // -1: giảm dần, 1: tăng dần
+let selectedSp = '';
 let searchTimer = null;
 
 function parseCSVLine(line) {
@@ -465,6 +503,7 @@ function resetFilters() {
     $('f-donvi').value = '';
     updateNccOptions();
     $('f-ncc').value = '';
+    selectedSp = '';
     currentPage = 0;
     applyFilters();
 }
@@ -485,10 +524,34 @@ window.pickNcc = function(name) {
 };
 
 window.pickSp = function(name) {
-    const inp = $('f-q');
-    inp.value = (inp.value.trim() === name) ? '' : name;
+    selectedSp = (selectedSp === name) ? '' : name;
     onFilterChange();
 };
+
+// Gắn sự kiện click an toàn bằng data-val cho cả 4 biểu đồ (tránh lỗi ký tự đặc biệt/dấu nháy)
+['chart-tuan', 'chart-ncc', 'chart-donvi', 'chart-sp'].forEach(cid => {
+    $(cid).addEventListener('click', e => {
+        const row = e.target.closest('.row[data-val]');
+        if (!row) return;
+        const val = row.getAttribute('data-val');
+        if (cid === 'chart-tuan') pickTuan(val);
+        else if (cid === 'chart-ncc') pickNcc(val);
+        else if (cid === 'chart-donvi') pickDonVi(val);
+        else if (cid === 'chart-sp') pickSp(val);
+    });
+});
+
+function highlightKw(text, rawQuery) {
+    const safe = esc(text);
+    const q = (rawQuery || '').trim();
+    if (!q || !text) return safe;
+    const normT = stripVN(text);
+    const normQ = stripVN(q);
+    if (!normQ) return safe;
+    const idx = normT.indexOf(normQ);
+    if (idx < 0) return safe;
+    return esc(text.slice(0, idx)) + `<mark class="kw-hl">${esc(text.slice(idx, idx + q.length))}</mark>` + esc(text.slice(idx + q.length));
+}
 
 window.toggleSort = function(field) {
     if (sortField === field) {
@@ -522,9 +585,10 @@ function applyFilters() {
     const fDonVi = $('f-donvi').value;
     const fNcc   = $('f-ncc').value;
 
-    const tId  = fTuan  ? mapTuan.get(fTuan)   : -1;
-    const dvId = fDonVi ? mapDonVi.get(fDonVi) : -1;
-    const nId  = fNcc   ? mapNcc.get(fNcc)     : -1;
+    const tId  = fTuan      ? mapTuan.get(fTuan)      : -1;
+    const dvId = fDonVi     ? mapDonVi.get(fDonVi)    : -1;
+    const nId  = fNcc       ? mapNcc.get(fNcc)        : -1;
+    const spId = selectedSp ? mapSp.get(selectedSp)   : -1;
 
     filteredIdx = [];
     let sumDoanhSo = 0, sumSoLuong = 0;
@@ -541,6 +605,7 @@ function applyFilters() {
         if (tId  >= 0 && colTuan[i]  !== tId)  continue;
         if (dvId >= 0 && colDonVi[i] !== dvId) continue;
         if (nId  >= 0 && colNcc[i]   !== nId)  continue;
+        if (spId >= 0 && colSp[i]    !== spId) continue;
 
         if (normQ) {
             const hay = stripVN(
@@ -571,6 +636,7 @@ function applyFilters() {
     const parts = [];
     parts.push(fDonVi ? `Đơn vị: ${esc(fDonVi)}` : 'Toàn mạng lưới');
     if (fNcc) parts.push(`NCC: ${esc(fNcc)}`);
+    if (selectedSp) parts.push(`Sản phẩm: ${esc(selectedSp)}`);
     if (fTuan) parts.push(esc(fTuan));
     if (rawQ) parts.push(`Từ khóa: "${esc(rawQ)}"`);
     $('ncc-title').innerHTML = `<div class="stitle"><span style="color:var(--mu);font-size:10px">●</span> <span style="color:var(--mu)">Đang xem:</span> <b>${parts.join(' · ')}</b></div>`;
@@ -593,23 +659,23 @@ function applyFilters() {
     tuanList.sort((a, b) => a[2] - b[2]);
     const maxTuan = tuanList.length ? Math.max(...tuanList.map(x => Math.abs(x[1])), 1) : 1;
     $('chart-tuan').innerHTML = tuanList.length ? tuanList.map(([name, val]) => `
-        <div class="row week-row${fTuan === name ? ' sel' : ''}" onclick="pickTuan('${name.replace(/'/g, "\\'")}')">
+        <div class="row week-row${fTuan === name ? ' sel' : ''}" data-val="${esc(name)}">
             <span class="n" title="${esc(name)}"><b>${esc(name)}</b></span>
             <div class="t"><i style="width:${Math.max(0, (val / maxTuan) * 100)}%;background:${fTuan === name ? 'var(--g)' : 'var(--ac)'}"></i></div>
             <span class="v">${fmtTr(val)}</span>
         </div>
     `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
 
-    // 2. Biểu đồ Top 20 NCC
+    // 2. Biểu đồ tất cả NCC theo doanh số
     const nccList = [];
     for (let k = 0; k < dictNcc.length; k++) {
         if (nccSum[k] !== 0) nccList.push([dictNcc[k], nccSum[k]]);
     }
     nccList.sort((a, b) => b[1] - a[1]);
-    const topNcc = nccList.slice(0, 20);
+    const topNcc = nccList;
     const maxNcc = topNcc.length ? Math.max(topNcc[0][1], 1) : 1;
     $('chart-ncc').innerHTML = topNcc.length ? topNcc.map(([name, val]) => `
-        <div class="row${fNcc === name ? ' sel' : ''}" onclick="pickNcc('${name.replace(/'/g, "\\'")}')">
+        <div class="row${fNcc === name ? ' sel' : ''}" data-val="${esc(name)}">
             <span class="n" title="${esc(name)}">${esc(name)}</span>
             <div class="t"><i style="width:${Math.max(0, (val / maxNcc) * 100)}%;background:${fNcc === name ? 'var(--g)' : 'var(--a)'}"></i></div>
             <span class="v">${fmtTr(val)}</span>
@@ -625,25 +691,25 @@ function applyFilters() {
     const topDv = dvList.slice(0, 20);
     const maxDv = topDv.length ? Math.max(topDv[0][1], 1) : 1;
     $('chart-donvi').innerHTML = topDv.length ? topDv.map(([name, val]) => `
-        <div class="row${fDonVi === name ? ' sel' : ''}" onclick="pickDonVi('${name.replace(/'/g, "\\'")}')">
+        <div class="row${fDonVi === name ? ' sel' : ''}" data-val="${esc(name)}">
             <span class="n" title="${esc(name)}">${esc(name)}</span>
             <div class="t"><i style="width:${Math.max(0, (val / maxDv) * 100)}%;background:${fDonVi === name ? 'var(--g)' : 'var(--ac)'}"></i></div>
             <span class="v">${fmtTr(val)}</span>
         </div>
     `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
 
-    // 4. Biểu đồ Top 20 Sản phẩm
+    // 4. Biểu đồ tất cả Sản phẩm theo doanh số
     const spList = [];
     for (let k = 0; k < dictSp.length; k++) {
         if (spSum[k] !== 0) spList.push([dictSp[k], spSum[k]]);
     }
     spList.sort((a, b) => b[1] - a[1]);
-    const topSp = spList.slice(0, 20);
+    const topSp = spList;
     const maxSp = topSp.length ? Math.max(topSp[0][1], 1) : 1;
     $('chart-sp').innerHTML = topSp.length ? topSp.map(([name, val]) => `
-        <div class="row${rawQ === name ? ' sel' : ''}" onclick="pickSp('${name.replace(/'/g, "\\'")}')">
+        <div class="row${selectedSp === name ? ' sel' : ''}" data-val="${esc(name)}">
             <span class="n" title="${esc(name)}">${esc(name)}</span>
-            <div class="t"><i style="width:${Math.max(0, (val / maxSp) * 100)}%;background:var(--g)"></i></div>
+            <div class="t"><i style="width:${Math.max(0, (val / maxSp) * 100)}%;background:${selectedSp === name ? 'var(--ac)' : 'var(--g)'}"></i></div>
             <span class="v">${fmtTr(val)}</span>
         </div>
     `).join('') : '<div class="lg">Không có dữ liệu phù hợp.</div>';
@@ -658,6 +724,22 @@ window.changePage = function(dir) {
 };
 
 function renderTable() {
+    const rawQ   = $('f-q') ? $('f-q').value.trim() : '';
+    const fTuan  = $('f-tuan') ? $('f-tuan').value : '';
+    const fDonVi = $('f-donvi') ? $('f-donvi').value : '';
+    const fNcc   = $('f-ncc') ? $('f-ncc').value : '';
+
+    // Hiển thị thanh highlight tên Đơn vị, NCC, Sản phẩm (và Tuần) đang được lựa chọn
+    const pills = [];
+    if (fDonVi) pills.push(`<span class="sel-pill dv">Đơn vị: ${esc(fDonVi)} <button type="button" title="Bỏ chọn Đơn vị" onclick="pickDonVi(document.getElementById('f-donvi').value)">×</button></span>`);
+    if (fNcc) pills.push(`<span class="sel-pill ncc">NCC: ${esc(fNcc)} <button type="button" title="Bỏ chọn NCC" onclick="pickNcc(document.getElementById('f-ncc').value)">×</button></span>`);
+    if (selectedSp) pills.push(`<span class="sel-pill sp">Sản phẩm: ${esc(selectedSp)} <button type="button" title="Bỏ chọn Sản phẩm" onclick="pickSp(selectedSp)">×</button></span>`);
+    if (fTuan) pills.push(`<span class="sel-pill wk">${esc(fTuan)} <button type="button" title="Bỏ chọn Tuần" onclick="pickTuan(document.getElementById('f-tuan').value)">×</button></span>`);
+
+    $('ncc-sel-bar').innerHTML = pills.length
+        ? `<div class="sel-bar"><span class="sel-bar-lbl">Đang lựa chọn:</span>${pills.join('')}</div>`
+        : '';
+
     const limit = 50;
     const total = filteredIdx.length;
     const maxP = Math.max(0, Math.ceil(total / limit) - 1);
@@ -678,25 +760,48 @@ function renderTable() {
 
     const arrow = (f) => sortField === f ? (sortDir === -1 ? ' ▾' : ' ▴') : '';
 
-    const rowsHtml = slice.map((idx, k) => `<tr>
-        <td class="num">${start + k + 1}</td>
-        <td style="white-space:nowrap"><span class="badge-wk">${esc(dictTuan[colTuan[idx]])}</span></td>
-        <td><span class="badge">${esc(dictDonVi[colDonVi[idx]])}</span></td>
-        <td>${esc(dictNcc[colNcc[idx]])}</td>
-        <td>${esc(dictSp[colSp[idx]])}</td>
-        <td class="rgt"><b>${fmt(colSoLuong[idx])}</b></td>
-        <td class="rgt"><b style="color:var(--ac)">${fmt(colDoanhSo[idx])}</b></td>
-    </tr>`).join('');
+    const rowsHtml = slice.map((idx, k) => {
+        const tVal   = dictTuan[colTuan[idx]];
+        const dvVal  = dictDonVi[colDonVi[idx]];
+        const nccVal = dictNcc[colNcc[idx]];
+        const spVal  = dictSp[colSp[idx]];
+
+        const tuanHtml = fTuan
+            ? `<span class="cell-hl wk">${highlightKw(tVal, rawQ)}</span>`
+            : `<span class="badge-wk">${highlightKw(tVal, rawQ)}</span>`;
+
+        const dvHtml = fDonVi
+            ? `<span class="cell-hl dv">${highlightKw(dvVal, rawQ)}</span>`
+            : `<span class="badge">${highlightKw(dvVal, rawQ)}</span>`;
+
+        const nccHtml = fNcc
+            ? `<span class="cell-hl ncc">${highlightKw(nccVal, rawQ)}</span>`
+            : highlightKw(nccVal, rawQ);
+
+        const spHtml = selectedSp
+            ? `<span class="cell-hl sp">${highlightKw(spVal, rawQ)}</span>`
+            : highlightKw(spVal, rawQ);
+
+        return `<tr>
+            <td class="num">${start + k + 1}</td>
+            <td style="white-space:nowrap">${tuanHtml}</td>
+            <td>${dvHtml}</td>
+            <td>${nccHtml}</td>
+            <td>${spHtml}</td>
+            <td class="rgt"><b>${fmt(colSoLuong[idx])}</b></td>
+            <td class="rgt"><b style="color:var(--ac)">${fmt(colDoanhSo[idx])}</b></td>
+        </tr>`;
+    }).join('');
 
     $('ncc-table-wrap').innerHTML = `
         <table>
             <thead>
                 <tr>
                     <th class="num">#</th>
-                    <th class="sortable" onclick="toggleSort('tuan')">Tuần${arrow('tuan')}</th>
-                    <th>Đơn vị</th>
-                    <th>Nhà cung cấp SP</th>
-                    <th>Sản phẩm</th>
+                    <th class="sortable${fTuan ? ' th-hl' : ''}" onclick="toggleSort('tuan')">Tuần${arrow('tuan')}</th>
+                    <th class="${fDonVi ? 'th-hl' : ''}">Đơn vị</th>
+                    <th class="${fNcc ? 'th-hl' : ''}">Nhà cung cấp SP</th>
+                    <th class="${selectedSp ? 'th-hl' : ''}">Sản phẩm</th>
                     <th class="rgt sortable" onclick="toggleSort('soluong')">Số lượng${arrow('soluong')}</th>
                     <th class="rgt sortable" onclick="toggleSort('doanhso')">Doanh số${arrow('doanhso')}</th>
                 </tr>
