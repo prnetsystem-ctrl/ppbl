@@ -22,14 +22,14 @@ h2{font-size:14px;margin:0 0 8px}.sub,.lg{color:var(--mu);font-size:12px}.sub{ma
 .tabs > button.on, .tab-dd-btn.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .tab-dd{position:relative;display:inline-block}
 .tab-dd-menu{
-    display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:175px;
+    display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:205px;
     background:var(--cd);border:1px solid var(--bd);border-radius:8px;
     box-shadow:0 8px 20px rgba(0,0,0,0.14);z-index:500;overflow:hidden;padding:4px 0;
 }
 .tab-dd.open .tab-dd-menu{display:block}
 .tab-dd-item{
     display:block;width:100%;text-align:left;background:transparent;color:var(--tx);
-    border:none;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;font-weight:500;
+    border:none;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;font-weight:500;white-space:nowrap;
 }
 .tab-dd-item:hover{background:var(--bg)}
 .tab-dd-item.active{color:var(--ac);font-weight:700;background:rgba(31,95,191,0.08)}
@@ -157,6 +157,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
     display: block;
     background: var(--bg);
 }
+#dtncc-iframe,
 #tonkho-iframe {
     width: 100%;
     height: calc(100vh - 135px);
@@ -198,6 +199,7 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
         <button type="button" class="tab-dd-btn" id="tab7-btn" onclick="toggleTab7Menu(event)">7. Doanh thu điểm ▾</button>
         <div class="tab-dd-menu">
             <button type="button" class="tab-dd-item active" id="tab7-opt-dt" onclick="selectTab7('dt')">Doanh thu điểm</button>
+            <button type="button" class="tab-dd-item" id="tab7-opt-ncc" onclick="selectTab7('ncc')">Doanh thu NCC và SP</button>
             <button type="button" class="tab-dd-item" id="tab7-opt-tk" onclick="selectTab7('tk')">Tồn kho điểm</button>
         </div>
     </div>
@@ -341,7 +343,14 @@ body.locked > *:not(#auth-overlay) { display: none !important; }
         </div>
     </div>
 
-    <!-- PHẦN 2: TỒN KHO ĐIỂM (NHÚNG IFRAME tonkho.html) -->
+    <!-- PHẦN 2: DOANH THU NCC VÀ SP (NHÚNG IFRAME doanhthuNCC.html) -->
+    <div id="dtncc-view" style="display:none">
+        <div class="studio-wrap">
+            <iframe id="dtncc-iframe" title="Báo cáo Doanh thu NCC và SP"></iframe>
+        </div>
+    </div>
+
+    <!-- PHẦN 3: TỒN KHO ĐIỂM (NHÚNG IFRAME tonkho.html) -->
     <div id="tonkho-view" style="display:none">
         <div class="studio-wrap">
             <iframe id="tonkho-iframe" title="Báo cáo Tồn kho điểm bán" onload="customizeTonkhoIframe(this)"></iframe>
@@ -556,6 +565,7 @@ let DTD_Data = [], DTD_Filtered = [], DTD_NumCols = [], DTD_PrimaryCol = null, D
 let max_month_th = 0; 
 let latest_year = new Date().getFullYear();
 let studioLoaded = false;
+let dtnccLoaded = false;
 let tonkhoLoaded = false;
 
 window.t1Page = 0;
@@ -1073,25 +1083,38 @@ function toggleTab7Menu(e) {
     $('tab7-dd').classList.toggle('open');
 }
 
+function applyTab7View(mode) {
+    const isNcc = (mode === 'ncc');
+    const isTk = (mode === 'tk');
+    const isDt = !isNcc && !isTk;
+
+    $('tab7-btn').innerText = isNcc ? '7. Doanh thu NCC và SP ▾' : (isTk ? '7. Tồn kho điểm ▾' : '7. Doanh thu điểm ▾');
+    $('tab7-opt-dt').classList.toggle('active', isDt);
+    $('tab7-opt-ncc').classList.toggle('active', isNcc);
+    $('tab7-opt-tk').classList.toggle('active', isTk);
+    if ($('tab7-mode')) $('tab7-mode').value = mode;
+
+    $('dtd-view').style.display = isDt ? 'block' : 'none';
+    $('dtncc-view').style.display = isNcc ? 'block' : 'none';
+    $('tonkho-view').style.display = isTk ? 'block' : 'none';
+
+    if (isNcc && !dtnccLoaded) {
+        dtnccLoaded = true;
+        $('dtncc-iframe').src = 'doanhthuNCC.html';
+    }
+    if (isTk && !tonkhoLoaded) {
+        tonkhoLoaded = true;
+        $('tonkho-iframe').src = 'tonkho.html';
+    }
+}
+
 function selectTab7(mode) {
     document.querySelectorAll('.tabs > button[data-t]').forEach(x => x.classList.remove('on'));
     $('tab7-btn').classList.add('on');
     $('tab7-dd').classList.remove('open');
     document.querySelectorAll('.v2').forEach(x => x.classList.toggle('on', x.id === 'p8'));
     $('fb').style.display = 'none';
-
-    const isTk = (mode === 'tk');
-    $('tab7-btn').innerText = isTk ? '7. Tồn kho điểm ▾' : '7. Doanh thu điểm ▾';
-    $('tab7-opt-dt').classList.toggle('active', !isTk);
-    $('tab7-opt-tk').classList.toggle('active', isTk);
-    if ($('tab7-mode')) $('tab7-mode').value = mode;
-    $('dtd-view').style.display = isTk ? 'none' : 'block';
-    $('tonkho-view').style.display = isTk ? 'block' : 'none';
-
-    if (isTk && !tonkhoLoaded) {
-        tonkhoLoaded = true;
-        $('tonkho-iframe').src = 'tonkho.html';
-    }
+    applyTab7View(mode);
 }
 
 document.addEventListener('click', (e) => {
@@ -1101,19 +1124,10 @@ document.addEventListener('click', (e) => {
     
 
 // ==============================================
-// TAB 7: CHUYỂN ĐỔI DOANH THU ĐIỂM <-> TỒN KHO ĐIỂM
+// TAB 7: CHUYỂN ĐỔI DOANH THU ĐIỂM <-> DOANH THU NCC VÀ SP <-> TỒN KHO ĐIỂM
 // ==============================================
 function switchTab7Mode(mode) {
-    const isTk = (mode === 'tk');
-    $('tab7-btn').innerText = isTk ? '7. Tồn kho điểm ▾' : '7. Doanh thu điểm ▾';
-    $('tab7-opt-dt').classList.toggle('active', !isTk);
-    $('tab7-opt-tk').classList.toggle('active', isTk);
-    $('dtd-view').style.display = isTk ? 'none' : 'block';
-    $('tonkho-view').style.display = isTk ? 'block' : 'none';
-    if (isTk && !tonkhoLoaded) {
-        tonkhoLoaded = true;
-        $('tonkho-iframe').src = 'tonkho.html';
-    }
+    applyTab7View(mode);
 }
 
 
